@@ -1,47 +1,47 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Pure Barre · Location Analytics</title>
+<title>Pure Barre · Analytics</title>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Mono:wght@300;400;500&family=Syne:wght@400;700;800&display=swap" rel="stylesheet">
 <style>
 :root {
-  --bg: #FAF7F2;
+  --bg: #F8F9FB;
   --surface: #FFFFFF;
-  --charcoal: #1A1A1A;
-  --text: #1A1A1A;
-  --text-muted: rgba(26,26,26,0.45);
-  --border: rgba(26,26,26,0.1);
-  --border-strong: rgba(26,26,26,0.18);
-  --loc-a: #E8703A;
-  --loc-b: #1AAF8A;
-  --loc-a-bg: rgba(232,112,58,0.1);
-  --loc-b-bg: rgba(26,175,138,0.1);
-  --shadow: 0 1px 3px rgba(0,0,0,0.06), 0 4px 16px rgba(0,0,0,0.04);
-  --shadow-hover: 0 2px 8px rgba(0,0,0,0.1), 0 8px 24px rgba(0,0,0,0.06);
-  --toggle-bg: #E8E4DE;
+  --surface-2: #F1F3F7;
+  --text: #0F0F11;
+  --text-muted: rgba(15,15,17,0.70);
+  --text-subtle: rgba(15,15,17,0.56);
+  --border: rgba(0,0,0,0.09);
+  --border-strong: rgba(0,0,0,0.16);
+  --loc-a: #C2410C;
+  --loc-b: #047857;
+  --loc-a-bg: rgba(249,115,22,0.08);
+  --loc-b-bg: rgba(16,185,129,0.08);
+  --shadow-sm: 0 1px 2px rgba(0,0,0,0.04), 0 2px 8px rgba(0,0,0,0.04);
+  --shadow: 0 1px 3px rgba(0,0,0,0.06), 0 4px 12px rgba(0,0,0,0.06);
+  --radius: 10px;
 }
 [data-theme="dark"] {
-  --bg: #0E0E0D;
-  --surface: #181816;
-  --charcoal: #F0EDE8;
-  --text: #F0EDE8;
-  --text-muted: rgba(240,237,232,0.4);
-  --border: rgba(240,237,232,0.08);
-  --border-strong: rgba(240,237,232,0.16);
-  --loc-a: #FF7A42;
-  --loc-b: #22D4A6;
-  --loc-a-bg: rgba(255,122,66,0.12);
-  --loc-b-bg: rgba(34,212,166,0.12);
-  --shadow: 0 1px 3px rgba(0,0,0,0.4), 0 4px 16px rgba(0,0,0,0.25);
-  --shadow-hover: 0 2px 8px rgba(0,0,0,0.5), 0 8px 24px rgba(0,0,0,0.35);
-  --toggle-bg: #252523;
+  --bg: #0A0A0B;
+  --surface: #111113;
+  --surface-2: #18181B;
+  --text: #FAFAFA;
+  --text-muted: rgba(250,250,250,0.74);
+  --text-subtle: rgba(250,250,250,0.56);
+  --border: rgba(255,255,255,0.10);
+  --border-strong: rgba(255,255,255,0.18);
+  --loc-a: #FB923C;
+  --loc-b: #34D399;
+  --loc-a-bg: rgba(249,115,22,0.1);
+  --loc-b-bg: rgba(16,185,129,0.1);
+  --shadow-sm: 0 1px 2px rgba(0,0,0,0.3), 0 2px 8px rgba(0,0,0,0.2);
+  --shadow: 0 1px 3px rgba(0,0,0,0.4), 0 4px 12px rgba(0,0,0,0.3);
 }
 
 * { margin: 0; padding: 0; box-sizing: border-box; }
 html { scroll-behavior: smooth; }
-
 #dashboard { display: none; }
 
 body {
@@ -50,440 +50,910 @@ body {
   font-family: 'DM Mono', monospace;
   min-height: 100vh;
   overflow-x: hidden;
-  transition: background 0.3s, color 0.3s;
+  transition: background 0.25s, color 0.25s;
+}
+
+/* ── PASSWORD GATE ── */
+#gate {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: var(--bg);
+  z-index: 9999;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+}
+.gate-logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+.gate-pill {
+  width: 36px; height: 36px;
+  background: var(--loc-a);
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Syne', sans-serif;
+  font-weight: 800; font-size: 0.75rem;
+  color: white; letter-spacing: 0.02em;
+}
+.gate-title {
+  font-family: 'DM Mono', monospace;
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--text);
+  letter-spacing: -0.01em;
+}
+.gate-label {
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+.gate-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.gate-input {
+  font-family: 'DM Mono', monospace;
+  font-size: 0.88rem;
+  padding: 10px 14px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--text);
+  outline: none;
+  width: 200px;
+  transition: border-color 0.15s;
+}
+.gate-input:focus { border-color: var(--loc-a); }
+.gate-btn {
+  font-family: 'DM Mono', monospace;
+  font-size: 0.8rem;
+  font-weight: 500;
+  padding: 10px 20px;
+  border-radius: var(--radius);
+  border: none;
+  background: var(--loc-a);
+  color: #fff;
+  cursor: pointer;
+  letter-spacing: 0.02em;
+  transition: opacity 0.15s;
+}
+.gate-btn:hover { opacity: 0.85; }
+.gate-error {
+  font-size: 0.7rem;
+  color: #ef4444;
+  display: none;
+  letter-spacing: 0.04em;
 }
 
 /* ── HEADER ── */
 header {
-  padding: 48px 64px 36px;
+  height: 56px;
+  padding: 0 32px;
   border-bottom: 1px solid var(--border);
-  display: grid;
-  grid-template-columns: 1fr auto;
+  display: flex;
   align-items: center;
-  gap: 40px;
+  justify-content: space-between;
+  gap: 24px;
+  background: var(--surface);
+  position: sticky;
+  top: 0;
+  z-index: 100;
 }
-.header-left { display: flex; flex-direction: column; gap: 10px; }
-.header-title {
-  font-family: 'Playfair Display', serif;
-  font-size: clamp(2rem, 4vw, 3.2rem);
-  line-height: 1.05;
-  letter-spacing: -1px;
+.header-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
 }
-.header-title em { font-style: italic; color: var(--loc-a); }
-.header-subtitle {
-  font-size: 0.68rem;
-  letter-spacing: 0.2em;
+.brand-pill {
+  width: 26px; height: 26px;
+  background: var(--loc-a);
+  border-radius: 6px;
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Syne', sans-serif;
+  font-weight: 800; font-size: 0.68rem;
+  color: white; letter-spacing: 0.01em;
+  flex-shrink: 0;
+}
+.brand-name {
+  font-family: 'Syne', sans-serif;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--text);
+  letter-spacing: 0.04em;
+  white-space: nowrap;
   text-transform: uppercase;
+}
+.brand-sep {
+  width: 1px; height: 14px;
+  background: var(--border-strong);
+  margin: 0 6px;
+}
+.brand-range {
+  font-size: 0.72rem;
   color: var(--text-muted);
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  font-family: 'DM Mono', monospace;
 }
 
-.header-right { display: flex; flex-direction: column; align-items: flex-end; gap: 14px; }
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
 
 /* ── THEME TOGGLE ── */
 .theme-toggle {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 7px;
   cursor: pointer;
-  padding: 6px 12px 6px 8px;
+  padding: 5px 10px 5px 7px;
   border-radius: 99px;
-  background: var(--toggle-bg);
-  border: 1px solid var(--border);
-  transition: all 0.2s;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-2);
+  transition: border-color 0.15s;
   user-select: none;
+  flex-shrink: 0;
 }
 .theme-toggle:hover { border-color: var(--border-strong); }
 .toggle-track {
-  width: 32px; height: 18px;
+  width: 28px; height: 16px;
   background: var(--border-strong);
   border-radius: 99px;
   position: relative;
-  transition: background 0.25s;
+  transition: background 0.2s;
+  flex-shrink: 0;
 }
 [data-theme="dark"] .toggle-track { background: var(--loc-b); }
 .toggle-thumb {
   position: absolute;
-  top: 3px; left: 3px;
+  top: 2px; left: 2px;
   width: 12px; height: 12px;
   border-radius: 50%;
   background: white;
-  transition: transform 0.25s cubic-bezier(0.34,1.56,0.64,1);
+  transition: transform 0.2s cubic-bezier(0.34,1.56,0.64,1);
   box-shadow: 0 1px 3px rgba(0,0,0,0.2);
 }
-[data-theme="dark"] .toggle-thumb { transform: translateX(14px); }
-.toggle-label { font-size: 0.62rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-muted); }
+[data-theme="dark"] .toggle-thumb { transform: translateX(12px); }
+.toggle-label {
+  font-size: 0.68rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
 
-/* ── LEGEND / TOGGLES ── */
-.loc-toggles { display: flex; gap: 8px; }
+/* ── LOC TOGGLES ── */
+.loc-toggles { display: flex; gap: 6px; }
 .loc-btn {
-  display: flex; align-items: center; gap: 7px;
-  padding: 6px 14px;
+  display: flex; align-items: center; gap: 6px;
+  padding: 5px 12px;
   border-radius: 99px;
-  border: 1.5px solid transparent;
+  border: 1px solid var(--border-strong);
   cursor: pointer;
   font-family: 'DM Mono', monospace;
-  font-size: 0.65rem;
-  letter-spacing: 0.1em;
+  font-size: 0.72rem;
+  letter-spacing: 0.05em;
   text-transform: uppercase;
-  transition: all 0.2s;
-  background: transparent;
-  color: var(--text);
+  transition: all 0.15s;
+  background: var(--surface-2);
+  color: var(--text-muted);
 }
 .loc-btn.active-a { border-color: var(--loc-a); background: var(--loc-a-bg); color: var(--loc-a); }
 .loc-btn.active-b { border-color: var(--loc-b); background: var(--loc-b-bg); color: var(--loc-b); }
-.loc-btn.inactive { border-color: var(--border); opacity: 0.45; }
-.loc-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.loc-btn.inactive { opacity: 0.4; }
+.loc-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
 
 /* ── KPI STRIP ── */
 .kpi-strip {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(5, 1fr);
+  background: var(--surface);
   border-bottom: 1px solid var(--border);
 }
 .kpi-card {
-  padding: 28px 40px;
-  border-right: 1px solid var(--border);
+  padding: 18px 22px;
   position: relative;
+  border-right: 1px solid var(--border);
 }
 .kpi-card:last-child { border-right: none; }
-.kpi-label {
-  font-size: 0.6rem;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: var(--text-muted);
-  margin-bottom: 10px;
+.kpi-accent {
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, var(--loc-a), var(--loc-b));
 }
-.kpi-values { display: flex; flex-direction: column; gap: 4px; }
-.kpi-row { display: flex; align-items: baseline; gap: 6px; }
-.kpi-val {
+.kpi-label {
+  font-size: 0.68rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-subtle);
+  margin-bottom: 8px;
+}
+.kpi-total {
   font-family: 'Syne', sans-serif;
-  font-size: 1.45rem;
+  font-size: 1.65rem;
   font-weight: 800;
   line-height: 1;
   letter-spacing: -0.5px;
+  color: var(--text);
+  margin-bottom: 10px;
 }
-.kpi-val.loc-a { color: var(--loc-a); }
-.kpi-val.loc-b { color: var(--loc-b); }
-.kpi-name { font-size: 0.55rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-muted); }
-.kpi-divider { height: 1px; background: var(--border); margin: 8px 0 6px; }
-.kpi-total-row { display: flex; align-items: baseline; gap: 6px; }
-.kpi-total { font-family: 'Syne', sans-serif; font-size: 1.1rem; font-weight: 700; line-height: 1; letter-spacing: -0.5px; color: var(--text); }
-.kpi-total-label { font-size: 0.55rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-muted); }
-.kpi-card::after {
-  content: '';
-  position: absolute;
-  bottom: 0; left: 0; right: 0; height: 2px;
-  background: linear-gradient(90deg, var(--loc-a), var(--loc-b));
-  transform: scaleX(0); transform-origin: left;
-  animation: growBar 1s 0.6s cubic-bezier(0.16,1,0.3,1) forwards;
+.kpi-sub-row {
+  display: flex;
+  gap: 12px;
+  align-items: center;
 }
-@keyframes growBar { to { transform: scaleX(1); } }
-
-/* ── SECTIONS ── */
-.section {
-  padding: 48px 64px;
-  border-bottom: 1px solid var(--border);
-}
-.section-header {
+.kpi-sub {
   display: flex;
   align-items: baseline;
-  justify-content: space-between;
-  margin-bottom: 28px;
+  gap: 4px;
 }
-.section-title-wrap { display: flex; align-items: baseline; gap: 16px; }
-.section-title { font-family: 'Playfair Display', serif; font-size: 1.35rem; font-weight: 700; }
-.section-note { font-size: 0.6rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--text-muted); }
-
-/* ── MAIN CHART CONTROLS ── */
-.chart-controls {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
+.kpi-sub-val {
+  font-family: 'Syne', sans-serif;
+  font-size: 1.05rem;
+  font-weight: 700;
+  line-height: 1;
 }
-.quarter-tabs {
-  display: flex;
-  gap: 2px;
-  background: var(--border);
-  padding: 2px;
-  border-radius: 4px;
-}
-.q-tab {
-  padding: 6px 13px;
-  font-size: 0.6rem;
-  letter-spacing: 0.1em;
+.kpi-sub-val.loc-a { color: var(--loc-a); }
+.kpi-sub-val.loc-b { color: var(--loc-b); }
+.kpi-sub-name {
+  font-size: 0.68rem;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
-  cursor: pointer;
-  border: none;
-  background: transparent;
-  font-family: 'DM Mono', monospace;
-  color: var(--text-muted);
-  border-radius: 2px;
-  transition: all 0.18s;
-  white-space: nowrap;
+  color: var(--text-subtle);
 }
-.q-tab.active {
-  background: var(--text);
-  color: var(--bg);
-}
-.q-tab:hover:not(.active) { color: var(--text); }
-
-.zoom-hint {
-  font-size: 0.6rem;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--text-muted);
-  padding: 6px 10px;
-  border: 1px solid var(--border);
-  border-radius: 4px;
+.kpi-divider-v {
+  width: 1px; height: 14px;
+  background: var(--border-strong);
 }
 
-/* ── CHART WRAPPER ── */
-.chart-wrap {
-  position: relative;
-  width: 100%;
-  height: 320px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 4px;
-  padding: 16px 16px 8px;
-  box-shadow: var(--shadow);
-  transition: background 0.3s, border-color 0.3s;
+/* ── TAB NAV ── */
+.tab-nav-wrap {
+  background: var(--surface-2);
+  border-bottom: 1px solid var(--border);
+  padding: 0 32px;
 }
-.mini-chart-wrap {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  padding: 24px;
-  border-radius: 4px;
-  box-shadow: var(--shadow);
-  transition: background 0.3s;
-}
-.mini-chart-title { font-size: 0.62rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 18px; }
-
-canvas { display: block; }
-
-/* ── TWO COL ── */
-.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
-
-/* ── YEAR GRID ── */
-.year-grid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 12px;
-}
-.year-card {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  padding: 24px;
-  border-radius: 4px;
-  box-shadow: var(--shadow);
-  transition: box-shadow 0.2s, background 0.3s, border-color 0.3s;
-}
-.year-card:hover { box-shadow: var(--shadow-hover); }
-.year-label { font-family:'Syne',sans-serif; font-size:0.7rem; font-weight:700; letter-spacing:0.15em; text-transform:uppercase; color:var(--text-muted); margin-bottom:14px; }
-.year-rev { font-family:'Syne',sans-serif; font-size:1.3rem; font-weight:800; line-height:1; letter-spacing:-0.5px; }
-.year-bar-track { height:3px; background:var(--border); border-radius:99px; margin:8px 0; overflow:hidden; }
-.year-bar-fill { height:100%; border-radius:99px; width:0; transition:width 1.4s cubic-bezier(0.16,1,0.3,1); }
-.year-bar-fill.loc-a { background:var(--loc-a); }
-.year-bar-fill.loc-b { background:var(--loc-b); }
-.year-loc-label { font-size:0.55rem; letter-spacing:0.12em; text-transform:uppercase; color:var(--text-muted); }
-.year-rev-row { display:flex; justify-content:space-between; align-items:flex-end; }
-
-/* ── FEE TABLE ── */
-.fee-table-wrap { overflow:hidden; border:1px solid var(--border); border-radius:4px; box-shadow:var(--shadow); }
-table { width:100%; border-collapse:collapse; font-size:0.68rem; }
-thead tr { background:var(--text); color:var(--bg); }
-th { padding:12px 18px; letter-spacing:0.1em; text-transform:uppercase; font-weight:400; text-align:left; font-size:0.58rem; }
-td { padding:11px 18px; border-bottom:1px solid var(--border); background:var(--surface); transition:background 0.3s; }
-tbody tr:last-child td { border-bottom:none; }
-tbody tr:hover td { background:var(--bg); }
-td.loc-a-val { color:var(--loc-a); font-weight:500; }
-td.loc-b-val { color:var(--loc-b); font-weight:500; }
-
-/* ── INSIGHTS ── */
-.insights-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; }
-.insight-card {
-  background:var(--surface);
-  border:1px solid var(--border);
-  padding:24px;
-  border-radius:4px;
-  box-shadow:var(--shadow);
-  transition:box-shadow 0.2s, background 0.3s;
-  position:relative;
-  overflow:hidden;
-}
-.insight-card:hover { box-shadow:var(--shadow-hover); }
-.insight-card::before { content:''; position:absolute; top:0;left:0;right:0;height:2px; }
-.insight-card.insight-a::before { background:var(--loc-a); }
-.insight-card.insight-b::before { background:var(--loc-b); }
-.insight-card.insight-both::before { background:linear-gradient(90deg,var(--loc-a),var(--loc-b)); }
-.insight-icon { font-size:1.2rem; margin-bottom:12px; display:block; }
-.insight-headline { font-family:'Playfair Display',serif; font-size:0.95rem; margin-bottom:8px; line-height:1.35; }
-.insight-body { font-size:0.65rem; line-height:1.75; color:var(--text-muted); }
-
-/* ── BADGES ── */
-.vs-badge { display:inline-block; padding:2px 8px; border-radius:99px; font-size:0.58rem; letter-spacing:0.06em; font-weight:500; }
-.vs-up { background:var(--loc-b-bg); color:var(--loc-b); }
-.vs-down { background:var(--loc-a-bg); color:var(--loc-a); }
-
-/* ── FOOTER ── */
-footer { padding:24px 64px; display:flex; justify-content:space-between; align-items:center; color:var(--text-muted); font-size:0.58rem; letter-spacing:0.12em; text-transform:uppercase; border-top:1px solid var(--border); }
-
-/* ── ANIMATIONS ── */
-@keyframes fadeDown { from{opacity:0;transform:translateY(-16px)} to{opacity:1;transform:translateY(0)} }
-@keyframes fadeUp   { from{opacity:0;transform:translateY(16px)}  to{opacity:1;transform:translateY(0)} }
-header { animation:fadeDown 0.7s ease both; }
-.kpi-strip { animation:fadeUp 0.7s 0.1s ease both; }
-.section { animation:fadeUp 0.7s ease both; }
-
-/* ── RESPONSIVE ── */
-@media (max-width: 768px) {
-  header {
-    padding: 24px 20px 20px;
-    grid-template-columns: 1fr;
-    gap: 16px;
-  }
-  .header-right {
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 10px;
-  }
-  .header-title { font-size: 1.8rem; }
-  .header-subtitle { font-size: 0.58rem; letter-spacing: 0.12em; }
-
-  .loc-toggles { gap: 6px; }
-  .loc-btn { padding: 5px 10px; font-size: 0.6rem; }
-
-  .kpi-strip {
-    grid-template-columns: repeat(2, 1fr);
-  }
-  .kpi-card {
-    padding: 18px 20px;
-    border-bottom: 1px solid var(--border);
-  }
-  .kpi-card:nth-child(2) { border-right: none; }
-  .kpi-val { font-size: 1.1rem; }
-  .kpi-total { font-size: 0.9rem; }
-
-  .section {
-    padding: 28px 20px;
-  }
-  .section-header {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 14px;
-    margin-bottom: 20px;
-  }
-  .section-note { display: none; }
-
-  .chart-controls { width: 100%; }
-  .quarter-tabs { width: 100%; justify-content: space-between; }
-  .q-tab { padding: 6px 10px; font-size: 0.58rem; flex: 1; text-align: center; }
-  .zoom-hint { display: none; }
-
-  .chart-wrap { height: 240px; padding: 10px 8px 6px; }
-
-  .two-col {
-    grid-template-columns: 1fr;
-    gap: 16px;
-  }
-
-  .year-grid {
-    grid-template-columns: repeat(2, 1fr);
-    gap: 10px;
-  }
-  .year-card { padding: 16px; }
-  .year-rev { font-size: 1.05rem; }
-
-  .fee-table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
-  table { font-size: 0.6rem; min-width: 600px; }
-  th { padding: 10px 10px; font-size: 0.52rem; }
-  td { padding: 9px 10px; }
-
-  .insights-grid {
-    grid-template-columns: 1fr;
-    gap: 12px;
-  }
-  .insight-card { padding: 18px; }
-
-  footer {
-    padding: 20px;
-    flex-direction: column;
-    gap: 6px;
-    text-align: center;
-  }
-}
-
-@media (max-width: 420px) {
-  .kpi-strip { grid-template-columns: 1fr 1fr; }
-  .kpi-val { font-size: 1rem; }
-  .year-grid { grid-template-columns: 1fr 1fr; }
-  .loc-btn span:not(.loc-dot) { display: none; }
-  .loc-btn { padding: 6px 10px; }
-}
-
-/* ── TABS ── */
 .tab-nav {
   display: flex;
-  gap: 0;
-  border-bottom: 1px solid var(--border);
-  padding: 0 64px;
+  gap: 2px;
   overflow-x: auto;
   scrollbar-width: none;
 }
 .tab-nav::-webkit-scrollbar { display: none; }
 .tab-btn {
-  padding: 14px 22px;
+  padding: 0 16px;
+  height: 44px;
   font-family: 'DM Mono', monospace;
-  font-size: 0.62rem;
-  letter-spacing: 0.12em;
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   border: none;
   background: transparent;
   color: var(--text-muted);
   cursor: pointer;
-  border-bottom: 2px solid transparent;
-  margin-bottom: -1px;
+  border-radius: 6px;
+  margin: 4px 0;
   white-space: nowrap;
-  transition: color 0.2s, border-color 0.2s;
+  transition: all 0.15s;
+  position: relative;
 }
-.tab-btn:hover { color: var(--text); }
-.tab-btn.active { color: var(--text); border-bottom-color: var(--loc-a); }
+.tab-btn:hover { color: var(--text); background: var(--border); }
+.tab-btn.active {
+  color: var(--loc-a);
+  background: var(--surface);
+  font-weight: 500;
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow-sm);
+}
+
+/* ── YTD BADGE ── */
+.ytd-badge {
+  display: inline-block;
+  font-size: 0.68rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  padding: 2px 5px;
+  border-radius: 4px;
+  background: var(--loc-a-bg);
+  color: var(--loc-a);
+  margin-left: 5px;
+  vertical-align: middle;
+  font-family: 'DM Mono', monospace;
+}
+
+/* ── TAB PANES ── */
 .tab-pane { display: none; }
 .tab-pane.active { display: block; }
 
+/* ── COPY IMAGE TOOLBAR ── */
+.tab-toolbar { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:-6px; }
+.tab-toolbar-title { font-family:'Syne',sans-serif; font-weight:700; font-size:0.95rem; color:var(--text); letter-spacing:0.01em; }
+.tab-toolbar-title small { display:block; font-family:'DM Mono',monospace; font-weight:400; font-size:0.68rem; color:var(--text-muted); margin-top:2px; letter-spacing:0.04em; }
+.copy-img-btn { display:inline-flex; align-items:center; gap:6px; padding:7px 12px; min-height:34px; border:1px solid var(--border-strong); border-radius:8px; background:var(--surface); color:var(--text); font-family:'DM Mono',monospace; font-size:0.72rem; letter-spacing:0.04em; cursor:pointer; white-space:nowrap; box-shadow:var(--shadow-sm); transition:border-color .15s, background .15s; }
+.copy-img-btn:hover { border-color:var(--text-muted); }
+.copy-img-btn:disabled { opacity:.6; cursor:progress; }
+.copy-img-btn svg { width:14px; height:14px; flex:none; }
+.copy-img-btn.ok { border-color:var(--loc-b); color:var(--loc-b); }
+
+/* ── CONTENT AREA ── */
+.content {
+  padding: 28px 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* ── CHART CARD ── */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+  transition: background 0.25s, border-color 0.25s;
+}
+.card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px 14px;
+  border-bottom: 1px solid var(--border);
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.card-title {
+  font-size: 0.76rem;
+  font-weight: 500;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--text);
+}
+.card-note {
+  font-size: 0.68rem;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+.card-body {
+  padding: 16px 20px 16px;
+}
+.card-body-flush {
+  padding: 0;
+}
+
+/* ── CHART CONTROLS ── */
+.chart-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.seg-tabs {
+  display: flex;
+  gap: 1px;
+  background: var(--border);
+  padding: 2px;
+  border-radius: 6px;
+}
+.q-tab {
+  padding: 5px 11px;
+  font-size: 0.68rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  cursor: pointer;
+  border: none;
+  background: transparent;
+  font-family: 'DM Mono', monospace;
+  color: var(--text-muted);
+  border-radius: 4px;
+  transition: all 0.15s;
+  white-space: nowrap;
+}
+.q-tab.active { background: var(--surface); color: var(--text); box-shadow: var(--shadow-sm); }
+.q-tab:hover:not(.active) { color: var(--text); }
+.zoom-hint {
+  font-size: 0.68rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-subtle);
+  padding: 4px 9px;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  white-space: nowrap;
+}
+.zoom-hint kbd {
+  font-family: 'DM Mono', monospace;
+  font-size: 0.68rem;
+  background: var(--surface-2);
+  border: 1px solid var(--border-strong);
+  border-radius: 3px;
+  padding: 1px 4px;
+  color: var(--text-muted);
+}
+
+/* ── CHART WRAP ── */
+.chart-wrap {
+  position: relative;
+  width: 100%;
+  height: 360px;
+}
+.chart-wrap-sm {
+  position: relative;
+  width: 100%;
+  height: 290px;
+}
+.chart-wrap-lg {
+  position: relative;
+  width: 100%;
+  height: 420px;
+}
+.chart-wrap canvas, .chart-wrap-sm canvas, .chart-wrap-lg canvas { display: block; }
+
+/* ── TWO COL ── */
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+
+/* ── YEAR GRID ── */
+.year-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+}
+.year-card {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  padding: 20px;
+  border-radius: var(--radius);
+  transition: background 0.25s;
+}
+.year-label {
+  font-family: 'DM Mono', monospace;
+  font-size: 0.68rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 4px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.year-delta {
+  font-size: 0.68rem;
+  padding: 1px 5px;
+  border-radius: 4px;
+  letter-spacing: 0.04em;
+}
+.year-delta.up { background: var(--loc-b-bg); color: var(--loc-b); }
+.year-delta.down { background: var(--loc-a-bg); color: var(--loc-a); }
+.year-rev {
+  font-family: 'Syne', sans-serif;
+  font-size: 1.5rem;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.5px;
+  margin-bottom: 12px;
+  color: var(--text);
+}
+.year-loc-row { margin-bottom: 8px; }
+.year-loc-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 5px;
+}
+.year-loc-val {
+  font-family: 'Syne', sans-serif;
+  font-size: 0.9rem;
+  font-weight: 700;
+  line-height: 1;
+}
+.year-loc-name {
+  font-size: 0.68rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-subtle);
+}
+.year-bar-track {
+  height: 5px;
+  background: var(--border);
+  border-radius: 99px;
+  overflow: hidden;
+}
+.year-bar-fill {
+  height: 100%;
+  border-radius: 99px;
+  width: 0;
+  transition: width 1.2s cubic-bezier(0.16,1,0.3,1);
+}
+.year-bar-fill.loc-a { background: var(--loc-a); }
+.year-bar-fill.loc-b { background: var(--loc-b); }
+.year-total-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+.year-total-val {
+  font-family: 'Syne', sans-serif;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--text);
+}
+.year-total-label {
+  font-size: 0.68rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-subtle);
+}
+
+/* ── FEE TABLE ── */
+.fee-table-wrap { overflow: hidden; }
+table { width: 100%; border-collapse: collapse; font-size: 0.72rem; }
+thead tr { background: var(--surface-2); }
+th {
+  padding: 13px 16px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  font-weight: 500;
+  text-align: left;
+  font-size: 0.68rem;
+  color: var(--text-muted);
+  border-bottom: 1px solid var(--border);
+}
+th.loc-a-hd { border-left: 3px solid var(--loc-a); }
+th.loc-b-hd { border-left: 3px solid var(--loc-b); }
+td {
+  padding: 13px 16px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+  transition: background 0.2s;
+}
+tbody tr:last-child td { border-bottom: none; }
+tbody tr:hover td { background: var(--surface-2); }
+td.loc-a-val { color: var(--loc-a); font-weight: 500; }
+td.loc-b-val { color: var(--loc-b); font-weight: 500; }
+
+/* ── BADGES ── */
+.vs-badge {
+  display: inline-block;
+  padding: 2px 7px;
+  border-radius: 99px;
+  font-size: 0.68rem;
+  letter-spacing: 0.04em;
+  font-weight: 500;
+}
+.vs-up { background: var(--loc-b-bg); color: var(--loc-b); }
+.vs-down { background: var(--loc-a-bg); color: var(--loc-a); }
+
+/* ── CHIPS ROW ── */
+.chips-row {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 12px 32px;
+  background: var(--surface-2);
+  border-bottom: 1px solid var(--border);
+}
+.chip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 20px;
+  border-radius: 8px;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  font-size: 0.7rem;
+  letter-spacing: 0.06em;
+  border-left: 3px solid var(--chip-accent, var(--border-strong));
+}
+.chip-label {
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-size: 0.68rem;
+}
+.chip-val {
+  font-family: 'Syne', sans-serif;
+  font-weight: 700;
+  font-size: 0.7rem;
+  color: var(--text);
+}
+
+/* ── STAT TRIO ── */
+.stat-trio {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+.stat-trio-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-top: 3px solid var(--trio-accent, var(--border-strong));
+  border-radius: var(--radius);
+  padding: 20px 22px;
+  box-shadow: var(--shadow-sm);
+}
+.stat-trio-label {
+  font-size: 0.68rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+}
+.stat-trio-val {
+  font-family: 'Syne', sans-serif;
+  font-size: 1.8rem;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--text);
+  margin-bottom: 4px;
+}
+.stat-trio-note {
+  font-size: 0.68rem;
+  color: var(--text-muted);
+}
+
+/* ── PERF GRID ── */
+.perf-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+.perf-table table { font-size: 0.76rem; }
+
+/* ── INSIGHTS ── */
+.insights-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+}
+.insight-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  padding: 22px;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+  position: relative;
+  overflow: hidden;
+  transition: box-shadow 0.2s, background 0.25s;
+}
+.insight-card:hover { box-shadow: var(--shadow); }
+.insight-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0; height: 2px;
+}
+.insight-card.insight-a::before { background: var(--loc-a); }
+.insight-card.insight-b::before { background: var(--loc-b); }
+.insight-card.insight-both::before { background: linear-gradient(90deg, var(--loc-a), var(--loc-b)); }
+.insight-stat {
+  font-family: 'Syne', sans-serif;
+  font-size: 2rem;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -1px;
+  margin-bottom: 8px;
+}
+.insight-stat.loc-a { color: var(--loc-a); }
+.insight-stat.loc-b { color: var(--loc-b); }
+.insight-stat.neutral { color: var(--text); }
+.insight-headline {
+  font-size: 0.78rem;
+  font-weight: 500;
+  margin-bottom: 6px;
+  line-height: 1.4;
+  color: var(--text);
+  letter-spacing: -0.01em;
+}
+.insight-body {
+  font-size: 0.72rem;
+  line-height: 1.7;
+  color: var(--text-muted);
+}
+
+/* ── YOY CONTROLS ── */
+.yoy-controls {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  padding: 12px 20px;
+  border-bottom: 1px solid var(--border);
+}
+.control-group { display: flex; flex-direction: column; gap: 5px; }
+.control-label {
+  font-size: 0.68rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+/* ── KPI VELOCITY ── */
+.kpi-vel-label {
+  font-size: 0.68rem;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+  margin-bottom: 10px;
+}
+.kpi-vel-row {
+  display: flex;
+  gap: 10px;
+}
+.kpi-vel-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.kpi-vel-name {
+  font-size: 0.68rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-subtle);
+}
+.kpi-vel-badge {
+  font-family: 'Syne', sans-serif;
+  font-weight: 800;
+  font-size: 0.82rem;
+  padding: 2px 8px;
+  border-radius: 99px;
+}
+.kpi-vel-badge.up { background: var(--loc-b-bg); color: var(--loc-b); }
+.kpi-vel-badge.down { background: var(--loc-a-bg); color: var(--loc-a); }
+.kpi-vel-badge.flat { color: var(--text-muted); }
+
+/* ── PROJ KPI ROW ── */
+.proj-kpi-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  padding: 16px 20px 20px;
+}
+.proj-kpi-card {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px 18px;
+}
+.proj-kpi-label {
+  font-size: 0.68rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 6px;
+}
+.proj-kpi-val {
+  font-family: 'Syne', sans-serif;
+  font-size: 1.3rem;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.5px;
+  margin-bottom: 5px;
+}
+.proj-kpi-note {
+  font-size: 0.68rem;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+}
+
+/* ── FOOTER ── */
+footer {
+  padding: 10px 32px;
+  color: var(--text-subtle);
+  font-size: 0.68rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ── RESPONSIVE ── */
+@media (max-width: 1100px) {
+  .year-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
 @media (max-width: 768px) {
-  .tab-nav { padding: 0 20px; }
-  .tab-btn { padding: 12px 14px; font-size: 0.58rem; }
+  header {
+    height: auto;
+    padding: 12px 16px;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .brand-range { display: none; }
+  .brand-sep { display: none; }
+  .header-right { gap: 8px; }
+  .loc-btn span:not(.loc-dot) { display: none; }
+  .loc-btn { padding: 5px 8px; }
+  .kpi-strip { grid-template-columns: repeat(2, 1fr); }
+  .kpi-card { padding: 14px 16px; }
+  .kpi-card:nth-child(even) { border-right: none; }
+  .kpi-card:nth-child(n+3) { border-top: 1px solid var(--border); }
+  .kpi-total { font-size: 1.35rem; }
+  .kpi-sub-val { font-size: 0.85rem; }
+  .chips-row { padding: 10px 16px; }
+  .stat-trio { grid-template-columns: 1fr; }
+  .perf-grid { grid-template-columns: 1fr; }
+  .tab-nav-wrap { padding: 0 16px; }
+  .content { padding: 16px; gap: 14px; }
+  .two-col { grid-template-columns: 1fr; gap: 14px; }
+  .year-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .insights-grid { grid-template-columns: 1fr; }
+  .proj-kpi-row { grid-template-columns: 1fr; gap: 10px; }
+  .fee-table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  table { min-width: 580px; }
+  .card-header { padding: 12px 14px; }
+  .card-body { padding: 12px 14px; }
+  footer { padding: 12px 16px; }
+}
+
+@media (max-width: 480px) {
+  .kpi-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .kpi-card { min-width: 0; padding: 12px 12px; }
+  .kpi-sub-row { flex-wrap: wrap; gap: 2px 8px; }
+  .kpi-sub-val { font-size: 0.78rem; }
+  footer { white-space: normal; padding: 12px 16px; line-height: 1.6; }
+  .kpi-total { font-size: 1.05rem; }
+  .chart-wrap { height: 240px; }
+  .chart-wrap-sm { height: 200px; }
+  .year-grid { grid-template-columns: 1fr; gap: 10px; }
 }
 </style>
 </head>
 <body>
 
+<!-- PASSWORD GATE -->
+<div id="gate">
+  <div class="gate-logo">
+    <div class="gate-pill">PB</div>
+    <div class="gate-title">Pure Barre Analytics</div>
+  </div>
+  <div class="gate-label">Enter password to continue</div>
+  <div class="gate-row">
+    <input id="gateInput" type="password" class="gate-input" placeholder="password"
+      autocomplete="current-password" onkeydown="if(event.key==='Enter')submitGate()">
+    <button class="gate-btn" onclick="submitGate()">Enter</button>
+  </div>
+  <div id="gateError" class="gate-error">Incorrect password</div>
+</div>
+
 <div id="dashboard">
 
 <!-- HEADER -->
 <header>
-  <div class="header-left">
-    <div class="header-title">Pure Barre<br><em>Location Analytics</em></div>
-    <div class="header-subtitle">Reynolda Village (8375) · Stratford Road (8586) · <span id="dateRange">—</span></div>
+  <div class="header-brand">
+    <div class="brand-pill">PB</div>
+    <div class="brand-name">Pure Barre Analytics</div>
+    <div class="brand-sep"></div>
+    <div class="brand-range" id="dateRange">—</div>
   </div>
   <div class="header-right">
-    <div class="theme-toggle" onclick="toggleTheme()" title="Toggle dark/light mode">
-      <div class="toggle-track"><div class="toggle-thumb"></div></div>
-      <span class="toggle-label" id="themeLabel">Dark</span>
-    </div>
     <div class="loc-toggles">
       <button class="loc-btn active-a" id="btnA" onclick="toggleLoc('a')">
         <div class="loc-dot" style="background:var(--loc-a)"></div>
-        Reynolda Village
+        <span>Reynolda</span>
       </button>
       <button class="loc-btn active-b" id="btnB" onclick="toggleLoc('b')">
         <div class="loc-dot" style="background:var(--loc-b)"></div>
-        Stratford Road
+        <span>Stratford</span>
       </button>
+    </div>
+    <div class="theme-toggle" onclick="toggleTheme()" title="Toggle dark/light mode">
+      <div class="toggle-track"><div class="toggle-thumb"></div></div>
+      <span class="toggle-label" id="themeLabel">Light</span>
     </div>
   </div>
 </header>
@@ -491,252 +961,389 @@ header { animation:fadeDown 0.7s ease both; }
 <!-- KPI STRIP -->
 <div class="kpi-strip">
   <div class="kpi-card">
+    <div class="kpi-accent"></div>
     <div class="kpi-label">Total Revenue · All Time</div>
-    <div class="kpi-values">
-      <div class="kpi-row"><span class="kpi-val loc-a" id="kpi-rev-a">—</span><span class="kpi-name">Reynolda</span></div>
-      <div class="kpi-row"><span class="kpi-val loc-b" id="kpi-rev-b">—</span><span class="kpi-name">Stratford</span></div>
-      <div class="kpi-divider"></div>
-      <div class="kpi-total-row"><span class="kpi-total" id="kpi-rev-total">—</span><span class="kpi-total-label">Combined</span></div>
+    <div class="kpi-total" id="kpi-rev-total">—</div>
+    <div class="kpi-sub-row">
+      <div class="kpi-sub">
+        <span class="kpi-sub-val loc-a" id="kpi-rev-a">—</span>
+        <span class="kpi-sub-name">Rey</span>
+      </div>
+      <div class="kpi-divider-v"></div>
+      <div class="kpi-sub">
+        <span class="kpi-sub-val loc-b" id="kpi-rev-b">—</span>
+        <span class="kpi-sub-name">Str</span>
+      </div>
     </div>
   </div>
   <div class="kpi-card">
+    <div class="kpi-accent"></div>
     <div class="kpi-label">Avg Monthly Revenue</div>
-    <div class="kpi-values">
-      <div class="kpi-row"><span class="kpi-val loc-a" id="kpi-avg-a">—</span><span class="kpi-name">Reynolda</span></div>
-      <div class="kpi-row"><span class="kpi-val loc-b" id="kpi-avg-b">—</span><span class="kpi-name">Stratford</span></div>
-      <div class="kpi-divider"></div>
-      <div class="kpi-total-row"><span class="kpi-total" id="kpi-avg-total">—</span><span class="kpi-total-label">Combined Avg</span></div>
+    <div class="kpi-total" id="kpi-avg-total">—</div>
+    <div class="kpi-sub-row">
+      <div class="kpi-sub">
+        <span class="kpi-sub-val loc-a" id="kpi-avg-a">—</span>
+        <span class="kpi-sub-name">Rey</span>
+      </div>
+      <div class="kpi-divider-v"></div>
+      <div class="kpi-sub">
+        <span class="kpi-sub-val loc-b" id="kpi-avg-b">—</span>
+        <span class="kpi-sub-name">Str</span>
+      </div>
     </div>
   </div>
   <div class="kpi-card">
+    <div class="kpi-accent"></div>
     <div class="kpi-label">Peak Month Revenue</div>
-    <div class="kpi-values">
-      <div class="kpi-row"><span class="kpi-val loc-a" id="kpi-peak-a">—</span><span class="kpi-name">Reynolda</span></div>
-      <div class="kpi-row"><span class="kpi-val loc-b" id="kpi-peak-b">—</span><span class="kpi-name">Stratford</span></div>
-      <div class="kpi-divider"></div>
-      <div class="kpi-total-row"><span class="kpi-total" id="kpi-peak-total">—</span><span class="kpi-total-label">Best Combined Mo.</span></div>
+    <div class="kpi-total" id="kpi-peak-total">—</div>
+    <div class="kpi-sub-row">
+      <div class="kpi-sub">
+        <span class="kpi-sub-val loc-a" id="kpi-peak-a">—</span>
+        <span class="kpi-sub-name">Rey</span>
+      </div>
+      <div class="kpi-divider-v"></div>
+      <div class="kpi-sub">
+        <span class="kpi-sub-val loc-b" id="kpi-peak-b">—</span>
+        <span class="kpi-sub-name">Str</span>
+      </div>
     </div>
   </div>
   <div class="kpi-card">
+    <div class="kpi-accent"></div>
     <div class="kpi-label">Total Fees Paid</div>
-    <div class="kpi-values">
-      <div class="kpi-row"><span class="kpi-val loc-a" id="kpi-fees-a">—</span><span class="kpi-name">Reynolda</span></div>
-      <div class="kpi-row"><span class="kpi-val loc-b" id="kpi-fees-b">—</span><span class="kpi-name">Stratford</span></div>
-      <div class="kpi-divider"></div>
-      <div class="kpi-total-row"><span class="kpi-total" id="kpi-fees-total">—</span><span class="kpi-total-label">Combined</span></div>
+    <div class="kpi-total" id="kpi-fees-total">—</div>
+    <div class="kpi-sub-row">
+      <div class="kpi-sub">
+        <span class="kpi-sub-val loc-a" id="kpi-fees-a">—</span>
+        <span class="kpi-sub-name">Rey</span>
+      </div>
+      <div class="kpi-divider-v"></div>
+      <div class="kpi-sub">
+        <span class="kpi-sub-val loc-b" id="kpi-fees-b">—</span>
+        <span class="kpi-sub-name">Str</span>
+      </div>
+    </div>
+  </div>
+  <div class="kpi-card" style="border-right:none">
+    <div class="kpi-accent"></div>
+    <div class="kpi-label">Revenue Velocity · Latest Mo</div>
+    <div class="kpi-vel-label" id="kpi-vel-month">—</div>
+    <div class="kpi-vel-row" id="kpi-vel-row">
+      <div class="kpi-vel-item">
+        <span class="kpi-vel-name">Rey</span>
+        <span class="kpi-vel-badge flat" id="kpi-vel-a">—</span>
+      </div>
+      <div class="kpi-vel-item">
+        <span class="kpi-vel-name">Str</span>
+        <span class="kpi-vel-badge flat" id="kpi-vel-b">—</span>
+      </div>
     </div>
   </div>
 </div>
 
+<!-- QUICK STATS CHIPS -->
+<div class="chips-row" id="chipsRow"></div>
+
 <!-- TAB NAV -->
-<nav class="tab-nav">
-  <button class="tab-btn active" onclick="switchTab('overview',this)">Overview</button>
-  <button class="tab-btn" onclick="switchTab('trends',this)">Growth & Trends</button>
-  <button class="tab-btn" onclick="switchTab('yoy',this)">Year-over-Year</button>
-  <button class="tab-btn" onclick="switchTab('seasonal',this)">Seasonal</button>
-  <button class="tab-btn" onclick="switchTab('fees',this)">Fees & Net</button>
-  <button class="tab-btn" onclick="switchTab('projection',this)">Projection</button>
-  <button class="tab-btn" onclick="switchTab('insights',this)">Insights</button>
-</nav>
+<div class="tab-nav-wrap">
+  <nav class="tab-nav">
+    <button class="tab-btn active" onclick="switchTab('overview',this)">Overview</button>
+    <button class="tab-btn" onclick="switchTab('trends',this)">Growth &amp; Trends</button>
+    <button class="tab-btn" onclick="switchTab('yoy',this)">Year-over-Year</button>
+    <button class="tab-btn" onclick="switchTab('seasonal',this)">Seasonal</button>
+    <button class="tab-btn" onclick="switchTab('fees',this)">Fees &amp; Net</button>
+    <button class="tab-btn" onclick="switchTab('projection',this)">Projection</button>
+    <button class="tab-btn" onclick="switchTab('performance',this)">Performance</button>
+    <button class="tab-btn" onclick="switchTab('insights',this)">Insights</button>
+  </nav>
+</div>
 
 <!-- ══ TAB: OVERVIEW ══ -->
 <div class="tab-pane active" id="tab-overview">
-  <div class="section">
-    <div class="section-header">
-      <div class="section-title-wrap">
-        <div class="section-title">Monthly Revenue</div>
-        <div class="section-note">Total Revenue Subject to Franchise Fee</div>
-      </div>
-      <div class="chart-controls">
-        <div class="quarter-tabs" id="quarterTabs">
-          <button class="q-tab active" onclick="setRange('all',this)">All</button>
-          <button class="q-tab" onclick="setRange('2023',this)">2023</button>
-          <button class="q-tab" onclick="setRange('2024',this)">2024</button>
-          <button class="q-tab" onclick="setRange('2025',this)">2025</button>
-          <button class="q-tab" onclick="setRange('2026',this)">2026</button>
+  <div class="content">
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">Monthly Revenue</div>
+          <div class="card-note">Total Revenue Subject to Franchise Fee</div>
         </div>
-        <div class="zoom-hint">Drag to zoom · Dbl-click to reset</div>
+        <div style="display:flex;align-items:center;gap:18px;flex-wrap:wrap;">
+          <div style="display:flex;gap:14px;align-items:center;">
+            <span style="display:flex;align-items:center;gap:5px;font-size:0.72rem;letter-spacing:0.06em;color:var(--text-muted)"><span style="width:10px;height:10px;border-radius:50%;background:var(--loc-a);display:inline-block;flex-shrink:0"></span>Reynolda Village 8375</span>
+            <span style="display:flex;align-items:center;gap:5px;font-size:0.72rem;letter-spacing:0.06em;color:var(--text-muted)"><span style="width:10px;height:10px;border-radius:50%;background:var(--loc-b);display:inline-block;flex-shrink:0"></span>Stratford Road 8586</span>
+          </div>
+        <div class="chart-controls">
+          <div class="seg-tabs" id="quarterTabs">
+            <button class="q-tab active" onclick="setRange('all',this)">All</button>
+            <button class="q-tab" onclick="setRange('2023',this)">2023</button>
+            <button class="q-tab" onclick="setRange('2024',this)">2024</button>
+            <button class="q-tab" onclick="setRange('2025',this)">2025</button>
+            <button class="q-tab" onclick="setRange('2026',this)">2026</button>
+          </div>
+          <div class="zoom-hint">Drag to zoom &nbsp;&middot;&nbsp; <kbd>dbl-click</kbd> reset</div>
+        </div>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="chart-wrap"><canvas id="mainChart"></canvas></div>
       </div>
     </div>
-    <div class="chart-wrap"><canvas id="mainChart"></canvas></div>
-  </div>
-  <div class="section">
-    <div class="section-header">
-      <div class="section-title-wrap">
-        <div class="section-title">Annual Revenue</div>
-        <div class="section-note">Year-by-year totals</div>
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">Annual Revenue</div>
+          <div class="card-note">Year-by-year totals</div>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="year-grid" id="yearGrid"></div>
       </div>
     </div>
-    <div class="year-grid" id="yearGrid"></div>
   </div>
 </div>
 
 <!-- ══ TAB: GROWTH & TRENDS ══ -->
 <div class="tab-pane" id="tab-trends">
-  <div class="section">
-    <div class="section-header">
-      <div class="section-title-wrap">
-        <div class="section-title">Month-over-Month Growth</div>
-        <div class="section-note">% change vs prior month</div>
+  <div class="content">
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">Month-over-Month Growth</div>
+          <div class="card-note">% change vs prior month</div>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="chart-wrap"><canvas id="momChart"></canvas></div>
       </div>
     </div>
-    <div class="chart-wrap"><canvas id="momChart"></canvas></div>
-  </div>
-  <div class="section">
-    <div class="section-header">
-      <div class="section-title-wrap">
-        <div class="section-title">3-Month Rolling Average</div>
-        <div class="section-note">Smoothed revenue trend</div>
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">3-Month Rolling Average</div>
+          <div class="card-note">Smoothed revenue trend</div>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="chart-wrap"><canvas id="rollingChart"></canvas></div>
       </div>
     </div>
-    <div class="chart-wrap"><canvas id="rollingChart"></canvas></div>
-  </div>
-  <div class="section">
-    <div class="section-header">
-      <div class="section-title-wrap">
-        <div class="section-title">Location Gap</div>
-        <div class="section-note">Stratford minus Reynolda each month</div>
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">Location Gap</div>
+          <div class="card-note">Stratford minus Reynolda each month</div>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="chart-wrap"><canvas id="gapChart"></canvas></div>
       </div>
     </div>
-    <div class="chart-wrap"><canvas id="gapChart"></canvas></div>
   </div>
 </div>
 
 <!-- ══ TAB: YEAR-OVER-YEAR ══ -->
 <div class="tab-pane" id="tab-yoy">
-  <div class="section">
-    <div class="section-header">
-      <div class="section-title-wrap">
-        <div class="section-title">Year-over-Year Comparison</div>
-        <div class="section-note">Same month across years</div>
-      </div>
-    </div>
-    <div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:20px;align-items:center">
-      <div style="display:flex;flex-direction:column;gap:6px">
-        <div style="font-size:0.58rem;letter-spacing:0.15em;text-transform:uppercase;color:var(--text-muted)">Location</div>
-        <div class="quarter-tabs" id="yoyLocTabs">
-          <button class="q-tab active" onclick="setYoyLoc('both',this)">Both</button>
-          <button class="q-tab" onclick="setYoyLoc('a',this)">Reynolda</button>
-          <button class="q-tab" onclick="setYoyLoc('b',this)">Stratford</button>
+  <div class="content">
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">Year-over-Year Comparison</div>
+          <div class="card-note">Same month across years</div>
         </div>
       </div>
-      <div style="display:flex;flex-direction:column;gap:6px">
-        <div style="font-size:0.58rem;letter-spacing:0.15em;text-transform:uppercase;color:var(--text-muted)">Years</div>
-        <div class="quarter-tabs" id="yoyYearTabs">
-          <button class="q-tab active" onclick="toggleYoyYear(2023,this)">2023</button>
-          <button class="q-tab active" onclick="toggleYoyYear(2024,this)">2024</button>
-          <button class="q-tab active" onclick="toggleYoyYear(2025,this)">2025</button>
-          <button class="q-tab active" onclick="toggleYoyYear(2026,this)">2026</button>
+      <div class="yoy-controls">
+        <div class="control-group">
+          <div class="control-label">Location</div>
+          <div class="seg-tabs" id="yoyLocTabs">
+            <button class="q-tab active" onclick="setYoyLoc('both',this)">Both</button>
+            <button class="q-tab" onclick="setYoyLoc('a',this)">Reynolda</button>
+            <button class="q-tab" onclick="setYoyLoc('b',this)">Stratford</button>
+          </div>
+        </div>
+        <div class="control-group">
+          <div class="control-label">Years</div>
+          <div class="seg-tabs" id="yoyYearTabs">
+            <button class="q-tab active" onclick="toggleYoyYear(2023,this)">2023</button>
+            <button class="q-tab active" onclick="toggleYoyYear(2024,this)">2024</button>
+            <button class="q-tab active" onclick="toggleYoyYear(2025,this)">2025</button>
+            <button class="q-tab active" onclick="toggleYoyYear(2026,this)">2026</button>
+          </div>
         </div>
       </div>
+      <div class="card-body">
+        <div class="chart-wrap" style="height:360px"><canvas id="yoyChart"></canvas></div>
+      </div>
     </div>
-    <div class="chart-wrap" style="height:360px"><canvas id="yoyChart"></canvas></div>
   </div>
 </div>
 
 <!-- ══ TAB: SEASONAL ══ -->
 <div class="tab-pane" id="tab-seasonal">
-  <div class="section">
-    <div class="section-header">
-      <div class="section-title-wrap">
-        <div class="section-title">Average Revenue by Month</div>
-        <div class="section-note">All years averaged together</div>
+  <div class="content">
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">Average Revenue by Month</div>
+          <div class="card-note">All years averaged together</div>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="chart-wrap"><canvas id="seasonChart"></canvas></div>
       </div>
     </div>
-    <div class="chart-wrap"><canvas id="seasonChart"></canvas></div>
-  </div>
-  <div class="section">
-    <div class="section-header">
-      <div class="section-title-wrap">
-        <div class="section-title">Seasonal Index</div>
-        <div class="section-note">100 = each location's annual average</div>
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">Seasonal Index</div>
+          <div class="card-note">100 = each location's annual average</div>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="chart-wrap"><canvas id="seasonIndexChart"></canvas></div>
       </div>
     </div>
-    <div class="chart-wrap"><canvas id="seasonIndexChart"></canvas></div>
   </div>
 </div>
 
 <!-- ══ TAB: FEES & NET ══ -->
 <div class="tab-pane" id="tab-fees">
-  <div class="section">
-    <div class="section-header">
-      <div class="section-title-wrap">
-        <div class="section-title">Annual Fee Breakdown</div>
-        <div class="section-note">ClubReady vs Other fees stacked</div>
+  <div class="content">
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">Annual Fee Breakdown</div>
+          <div class="card-note">ClubReady vs Other fees stacked</div>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="chart-wrap"><canvas id="feeStackChart"></canvas></div>
       </div>
     </div>
-    <div class="chart-wrap"><canvas id="feeStackChart"></canvas></div>
-  </div>
-  <div class="section">
-    <div class="section-header">
-      <div class="section-title-wrap">
-        <div class="section-title">Net ACH Transfer</div>
-        <div class="section-note">Available months</div>
+    <div class="two-col">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Net ACH Transfer</div>
+            <div class="card-note">Available months</div>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="chart-wrap"><canvas id="netChart"></canvas></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Net ACH as % of Gross</div>
+            <div class="card-note">Fee efficiency over time</div>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="chart-wrap"><canvas id="netPctChart"></canvas></div>
+        </div>
       </div>
     </div>
-    <div class="chart-wrap"><canvas id="netChart"></canvas></div>
-  </div>
-  <div class="section">
-    <div class="section-header">
-      <div class="section-title-wrap">
-        <div class="section-title">Net ACH as % of Gross Revenue</div>
-        <div class="section-note">Fee efficiency over time</div>
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">Fee Analysis by Year</div>
+          <div class="card-note">ClubReady + Other Fees breakdown</div>
+        </div>
       </div>
-    </div>
-    <div class="chart-wrap"><canvas id="netPctChart"></canvas></div>
-  </div>
-  <div class="section">
-    <div class="section-header">
-      <div class="section-title-wrap">
-        <div class="section-title">Fee Analysis by Year</div>
-        <div class="section-note">ClubReady + Other Fees</div>
+      <div class="card-body-flush">
+        <div class="fee-table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Year</th>
+                <th class="loc-a-hd">Rey · ClubReady</th><th class="loc-a-hd">Rey · Other</th><th class="loc-a-hd">Rey · Total</th>
+                <th class="loc-b-hd">Str · ClubReady</th><th class="loc-b-hd">Str · Other</th><th class="loc-b-hd">Str · Total</th>
+                <th>Δ</th>
+              </tr>
+            </thead>
+            <tbody id="feeTableBody"></tbody>
+          </table>
+        </div>
       </div>
-    </div>
-    <div class="fee-table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th>Year</th>
-            <th>Reynolda · ClubReady</th><th>Reynolda · Other</th><th>Reynolda · Total</th>
-            <th>Stratford · ClubReady</th><th>Stratford · Other</th><th>Stratford · Total</th>
-            <th>Δ</th>
-          </tr>
-        </thead>
-        <tbody id="feeTableBody"></tbody>
-      </table>
     </div>
   </div>
 </div>
 
 <!-- ══ TAB: PROJECTION ══ -->
 <div class="tab-pane" id="tab-projection">
-  <div class="section">
-    <div class="section-header">
-      <div class="section-title-wrap">
-        <div class="section-title">2026 Revenue Projection</div>
-        <div class="section-note">Linear trend from 2025–2026 · dashed = estimated</div>
+  <div class="content">
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">2026 Revenue Projection</div>
+          <div class="card-note">Linear trend from 2025–2026 · dashed = estimated</div>
+        </div>
+      </div>
+      <div class="proj-kpi-row" id="projKpis"></div>
+      <div class="card-body">
+        <div class="chart-wrap" style="height:340px"><canvas id="projChart"></canvas></div>
       </div>
     </div>
-    <div class="chart-wrap" style="height:360px"><canvas id="projChart"></canvas></div>
-    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px" id="projKpis"></div>
+  </div>
+</div>
+
+<!-- ══ TAB: PERFORMANCE ══ -->
+<div class="tab-pane" id="tab-performance">
+  <div class="content">
+    <div class="stat-trio" id="perfStats"></div>
+    <div class="perf-grid">
+      <div class="card perf-table">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Best Months · Combined</div>
+            <div class="card-note">Top 5 by total revenue</div>
+          </div>
+        </div>
+        <div class="card-body-flush">
+          <table>
+            <thead><tr><th>Month</th><th>Reynolda</th><th>Stratford</th><th>Combined</th></tr></thead>
+            <tbody id="bestMonthsBody"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="card perf-table">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Worst Months · Combined</div>
+            <div class="card-note">Bottom 5 by total revenue</div>
+          </div>
+        </div>
+        <div class="card-body-flush">
+          <table>
+            <thead><tr><th>Month</th><th>Reynolda</th><th>Stratford</th><th>Combined</th></tr></thead>
+            <tbody id="worstMonthsBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">Revenue Distribution</div>
+          <div class="card-note">Count of months by revenue bucket</div>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="chart-wrap"><canvas id="histChart"></canvas></div>
+      </div>
+    </div>
   </div>
 </div>
 
 <!-- ══ TAB: INSIGHTS ══ -->
 <div class="tab-pane" id="tab-insights">
-  <div class="section">
-    <div class="section-header">
-      <div class="section-title-wrap">
-        <div class="section-title">Key Insights</div>
-      </div>
-    </div>
+  <div class="content">
     <div class="insights-grid" id="insightsGrid"></div>
   </div>
 </div>
 
 <footer>
-  <span>Pure Barre Remittance Reports · 2022–2026</span>
-  <span>Locations 8375 & 8586 · Winston-Salem, NC</span>
+  Pure Barre Remittance Reports &nbsp;·&nbsp; 2022–2026 &nbsp;·&nbsp; <span id="footerUpdated">8375 &amp; 8586</span>
 </footer>
 
 </div><!-- /#dashboard -->
@@ -744,27 +1351,37 @@ header { animation:fadeDown 0.7s ease both; }
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/chartjs-plugin-zoom/2.0.1/chartjs-plugin-zoom.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/hammerjs/2.0.8/hammer.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script>
 // ── PASSWORD GATE ─────────────────────────────────────────────────────────
 const PASS = 'pbarre';
-function checkPassword() {
-  if (localStorage.getItem('pb_auth') === PASS) { initDashboard(); return; }
-  const input = prompt('Enter password:');
-  if (input === PASS) { localStorage.setItem('pb_auth', PASS); initDashboard(); }
-  else if (input !== null) {
-    document.getElementById('dashboard').innerHTML = '<p style="font-family:monospace;padding:40px;color:#888;text-align:center">Incorrect password. Refresh to try again.</p>';
-    document.getElementById('dashboard').style.display = 'block';
+function submitGate() {
+  const input = document.getElementById('gateInput').value;
+  if (input === PASS) {
+    try { localStorage.setItem('pb_auth', PASS); } catch(e) {}
+    document.getElementById('gate').style.display = 'none';
+    initDashboard();
+  } else {
+    document.getElementById('gateError').style.display = 'block';
+    document.getElementById('gateInput').value = '';
+    document.getElementById('gateInput').focus();
   }
 }
+function checkPassword() {
+  let authed = false;
+  try { authed = localStorage.getItem('pb_auth') === PASS; } catch(e) {}
+  if (authed) { initDashboard(); return; }
+  document.getElementById('gate').style.display = 'flex';
+}
 
-// ── GLOBAL STATE (must be global for onclick handlers) ────────────────────
-let isDark = true;
+// ── GLOBAL STATE ──────────────────────────────────────────────────────────
+let isDark = false;
 let showA = true, showB = true;
 let currentRange = 'all';
 let yoyLoc = 'both';
 let yoyYears = new Set([2023, 2024, 2025, 2026]);
 let mainChart, seasonChart, netChart, momChart, rollingChart, yoyChart,
-    gapChart, netPctChart, seasonIndexChart, feeStackChart, projChart;
+    gapChart, netPctChart, seasonIndexChart, feeStackChart, projChart, histChart;
 
 // ── THEME ─────────────────────────────────────────────────────────────────
 function toggleTheme() {
@@ -775,13 +1392,13 @@ function toggleTheme() {
 }
 function getThemeColors() {
   return {
-    gridColor:  isDark ? 'rgba(240,237,232,0.06)' : 'rgba(26,26,26,0.05)',
-    tickColor:  isDark ? 'rgba(240,237,232,0.4)'  : 'rgba(26,26,26,0.45)',
-    bgColor:    isDark ? '#181816' : '#FFFFFF',
-    locA:       isDark ? '#FF7A42' : '#E8703A',
-    locB:       isDark ? '#22D4A6' : '#1AAF8A',
-    locAAlpha0: isDark ? 'rgba(255,122,66,0.22)'  : 'rgba(232,112,58,0.15)',
-    locBAlpha0: isDark ? 'rgba(34,212,166,0.18)'  : 'rgba(26,175,138,0.12)',
+    gridColor:  isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.07)',
+    tickColor:  isDark ? 'rgba(250,250,250,0.72)'  : 'rgba(15,15,17,0.68)',
+    bgColor:    isDark ? '#111113' : '#FFFFFF',
+    locA:       isDark ? '#FB923C' : '#EA580C',
+    locB:       isDark ? '#34D399' : '#059669',
+    locAAlpha0: isDark ? 'rgba(249,115,22,0.18)'  : 'rgba(249,115,22,0.12)',
+    locBAlpha0: isDark ? 'rgba(16,185,129,0.15)'  : 'rgba(16,185,129,0.1)',
   };
 }
 
@@ -795,13 +1412,75 @@ function toggleLoc(loc) {
 }
 
 // ── TAB SWITCHING ─────────────────────────────────────────────────────────
+// ── COPY TAB AS IMAGE ────────────────────────────────────────────────────
+var COPY_ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
+function setupCopyButtons(){
+  document.querySelectorAll('.tab-pane').forEach(function(pane){
+    var content=pane.querySelector('.content'); if(!content||content.querySelector('.tab-toolbar'))return;
+    var id=pane.id.replace('tab-','');
+    var btn=document.querySelector('.tab-btn[onclick*="\''+id+'\'"]');
+    var name=btn?btn.textContent.trim():id;
+    var bar=document.createElement('div'); bar.className='tab-toolbar';
+    bar.innerHTML='<div class="tab-toolbar-title">'+name+'<small class="tab-toolbar-sub"></small></div>'+
+      '<button class="copy-img-btn" data-html2canvas-ignore="true" type="button">'+COPY_ICON+'<span>Copy image</span></button>';
+    content.insertBefore(bar,content.firstChild);
+    bar.querySelector('.copy-img-btn').addEventListener('click',function(){copyTabImage(content,this,id);});
+  });
+}
+function renderTabBlob(el){
+  var sub=el.querySelector('.tab-toolbar-sub'); var dr=document.getElementById('dateRange');
+  if(sub){var locs=[showA?'Reynolda':null,showB?'Stratford':null].filter(Boolean).join(' + ');sub.textContent='Pure Barre · '+locs+(dr&&dr.textContent!=='—'?' · '+dr.textContent:'');}
+  el.querySelectorAll('.year-bar-fill').forEach(function(b){b.style.transition='none';b.style.width=b.dataset.w+'%';});
+  var bg=getComputedStyle(document.body).backgroundColor;
+  return html2canvas(el,{backgroundColor:bg,scale:Math.min(2,window.devicePixelRatio||1)*1.25,useCORS:true,logging:false,
+    windowWidth:Math.max(document.documentElement.clientWidth,el.scrollWidth)})
+    .then(function(cv){if(sub)sub.textContent='';return new Promise(function(res,rej){cv.toBlob(function(b){b?res(b):rej(new Error('toBlob failed'));},'image/png');});});
+}
+function flashBtn(btn,text,ok){
+  var span=btn.querySelector('span'); span.textContent=text; btn.classList.toggle('ok',!!ok);
+  setTimeout(function(){span.textContent='Copy image';btn.classList.remove('ok');btn.disabled=false;},2000);
+}
+function downloadBlob(blob,id){
+  var name='pure-barre-'+id+'.png';
+  var dlP=(window.claude&&window.claude.use)?window.claude.use('downloads'):Promise.resolve(null);
+  return dlP.then(function(dl){
+    if(dl) return dl.save({filename:name,data:blob});
+    var a=document.createElement('a'); a.href=URL.createObjectURL(blob);
+    a.download=name; document.body.appendChild(a); a.click();
+    setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},1000);
+  });
+}
+function copyTabImage(el,btn,id){
+  if(typeof html2canvas==='undefined'){flashBtn(btn,'Unavailable');return;}
+  btn.disabled=true; btn.querySelector('span').textContent='Capturing…';
+  var blobP=renderTabBlob(el);
+  var canClip=!!(navigator.clipboard&&window.ClipboardItem&&navigator.clipboard.write);
+  var done=canClip
+    ? navigator.clipboard.write([new ClipboardItem({'image/png':blobP})]).then(function(){flashBtn(btn,'Copied',true);})
+    : Promise.reject(new Error('no clipboard'));
+  done.catch(function(){
+    return blobP.then(function(b){return downloadBlob(b,id);}).then(function(){flashBtn(btn,'Saved PNG',true);});
+  }).catch(function(e){console.warn('copy image failed',e);flashBtn(btn,'Failed');});
+}
+
 function switchTab(id, btn) {
   document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
   document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
   document.getElementById('tab-' + id).classList.add('active');
   btn.classList.add('active');
-  // Rebuild charts in newly visible tab so they size correctly
-  setTimeout(refreshAllCharts, 50);
+  setTimeout(() => {
+    const builders = {
+      overview:    () => { buildMainChart(); },
+      trends:      () => { buildMomChart(); buildRollingChart(); buildGapChart(); },
+      yoy:         () => { buildYoyChart(); },
+      seasonal:    () => { buildSeasonChart(); buildSeasonIndexChart(); },
+      fees:        () => { buildFeeStackChart(); buildNetChart(); buildNetPctChart(); },
+      projection:  () => { buildProjChart(); },
+      performance: () => { buildHistChart(); },
+      insights:    () => {}
+    };
+    if (builders[id]) builders[id]();
+  }, 40);
 }
 
 // ── RANGE FILTER ──────────────────────────────────────────────────────────
@@ -812,54 +1491,47 @@ function setRange(range, btn) {
   buildMainChart();
 }
 
-// ── YOY LOC ───────────────────────────────────────────────────────────────
+// ── YOY CONTROLS ──────────────────────────────────────────────────────────
 function setYoyLoc(loc, btn) {
   yoyLoc = loc;
   document.querySelectorAll('#yoyLocTabs .q-tab').forEach(b => b.classList.remove('active'));
   btn.classList.add('active');
   buildYoyChart();
 }
-
 function toggleYoyYear(year, btn) {
-  // Must keep at least one year active
   if (yoyYears.has(year) && yoyYears.size === 1) return;
-  if (yoyYears.has(year)) {
-    yoyYears.delete(year);
-    btn.classList.remove('active');
-  } else {
-    yoyYears.add(year);
-    btn.classList.add('active');
-  }
+  if (yoyYears.has(year)) { yoyYears.delete(year); btn.classList.remove('active'); }
+  else { yoyYears.add(year); btn.classList.add('active'); }
   buildYoyChart();
 }
 
-// ── FORMATTERS (global so yScale can use them) ────────────────────────────
+// ── FORMATTERS ────────────────────────────────────────────────────────────
 const fmt  = v => '$' + Math.round(v).toLocaleString();
 const fmtK = v => '$' + (v/1000).toFixed(1) + 'k';
 
 // ── TOOLTIP / SCALE HELPERS ───────────────────────────────────────────────
 function ttDefaults() {
   return {
-    backgroundColor: isDark ? '#2C2C2A' : '#1A1A1A',
-    titleColor: isDark ? '#F0EDE8' : '#FAF7F2',
-    bodyColor:  isDark ? '#F0EDE8' : '#FAF7F2',
-    borderColor: isDark ? 'rgba(240,237,232,0.15)' : 'rgba(255,255,255,0.1)',
-    borderWidth: 1, padding: 12, cornerRadius: 4
+    backgroundColor: isDark ? '#1C1C1E' : '#18181B',
+    titleColor: '#FAFAFA',
+    bodyColor:  'rgba(250,250,250,0.75)',
+    borderColor: isDark ? 'rgba(255,255,255,0.12)' : 'rgba(255,255,255,0.15)',
+    borderWidth: 1, padding: 12, cornerRadius: 6
   };
 }
 function xScale(ticks) {
   const c = getThemeColors();
-  return { grid:{color:c.gridColor}, ticks:{color:c.tickColor,...ticks}, border:{color:c.gridColor} };
+  return { grid:{color:c.gridColor}, ticks:{color:c.tickColor,...ticks}, border:{color:'transparent'} };
 }
 function yScale(cb) {
   const c = getThemeColors();
-  return { grid:{color:c.gridColor}, ticks:{color:c.tickColor,callback:cb||((v)=>fmtK(v))}, border:{color:c.gridColor} };
+  return { grid:{color:c.gridColor}, ticks:{color:c.tickColor,callback:cb||((v)=>fmtK(v))}, border:{color:'transparent'} };
 }
 
 Chart.defaults.font.family = "'DM Mono', monospace";
-Chart.defaults.font.size = 10;
+Chart.defaults.font.size = 11;
 
-function makeGrad(ctx, color, h=320) {
+function makeGrad(ctx, color, h=300) {
   const g = ctx.createLinearGradient(0,0,0,h);
   g.addColorStop(0, color); g.addColorStop(1, 'rgba(0,0,0,0)');
   return g;
@@ -868,6 +1540,7 @@ function makeGrad(ctx, color, h=320) {
 // ── INIT DASHBOARD ────────────────────────────────────────────────────────
 function initDashboard() {
   document.getElementById('dashboard').style.display = 'block';
+  try { setupCopyButtons(); } catch(e) { console.warn('copy buttons failed', e); }
 
   // DATA
   const raw8375 = [
@@ -913,6 +1586,12 @@ function initDashboard() {
     {y:2026,m:'Mar',mn:3,rev:37375.83,cf:1362.03,of:3862.07,net:32454.69},
     {y:2026,m:'Apr',mn:4,rev:34026.57,cf:1245.29,of:3560.59,net:29521.72},
     {y:2026,m:'May',mn:5,rev:29733.01,cf:1116.01,of:3174.21,net:25592.36},
+    {y:2026,m:'Jun',mn:6,rev:29130.59,cf:1070.78,of:3119.95,net:25177.86},
+    {y:2026,m:'Jul',mn:7,rev:28796.23,cf:1044.53,of:3089.87,net:24707.51},
+    {y:2026,m:'Aug',mn:8,rev:33725.80,cf:1217.79,of:3533.56,net:29077.52},
+    {y:2026,m:'Sep',mn:9,rev:35829.63,cf:1302.84,of:3722.89,net:31217.04},
+    {y:2026,m:'Oct',mn:10,rev:34933.82,cf:1277.41,of:3661.77,net:30205.43},
+    {y:2026,m:'Nov',mn:11,rev:35549.47,cf:1310.27,of:3697.68,net:30888.34},
   ];
   const raw8586 = [
     {y:2022,m:'Dec',mn:12,rev:17727.20,cf:644.55,of:1884.52,net:16016.77},
@@ -957,9 +1636,15 @@ function initDashboard() {
     {y:2026,m:'Mar',mn:3,rev:36814.38,cf:1328.96,of:3811.48,net:null},
     {y:2026,m:'Apr',mn:4,rev:36808.59,cf:1340.94,of:3810.97,net:32030.10},
     {y:2026,m:'May',mn:5,rev:36314.29,cf:1329.81,of:3764.86,net:31668.63},
+    {y:2026,m:'Jun',mn:6,rev:35936.68,cf:1311.18,of:3732.48,net:31085.42},
+    {y:2026,m:'Jul',mn:7,rev:35993.11,cf:1306.32,of:3737.59,net:31132.69},
+    {y:2026,m:'Aug',mn:8,rev:33020.50,cf:1205.03,of:3470.09,net:28583.90},
+    {y:2026,m:'Sep',mn:9,rev:35922.36,cf:1302.79,of:3731.23,net:31386.73},
+    {y:2026,m:'Oct',mn:10,rev:34590.44,cf:1248.92,of:3611.37,net:30014.63},
+    {y:2026,m:'Nov',mn:11,rev:37146.04,cf:1343.06,of:3858.96,net:32414.16},
   ];
 
-  const MOS  = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const MOS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 
   function buildTL(data) {
     const map={};
@@ -971,10 +1656,10 @@ function initDashboard() {
   const map8375=Object.fromEntries(t8375.map(d=>[d.y*100+d.mn,d]));
   const map8586=Object.fromEntries(t8586.map(d=>[d.y*100+d.mn,d]));
 
-  // Dynamic date range in header
   const firstD = map8375[allKeys[0]] || map8586[allKeys[0]];
   const lastD  = map8375[allKeys[allKeys.length-1]] || map8586[allKeys[allKeys.length-1]];
   document.getElementById('dateRange').textContent = `${firstD.m} ${firstD.y} – ${lastD.m} ${lastD.y}`;
+  document.getElementById('footerUpdated').textContent = `Through ${lastD.m} ${lastD.y} · 8375 & 8586`;
 
   const allLabels=allKeys.map(k=>{const d=map8375[k]||map8586[k];return(d.mn===1||d.mn===4||d.mn===7||d.mn===10)?`Q${Math.ceil(d.mn/3)} ${d.y}`:'';});
   const allFullLabels=allKeys.map(k=>{const d=map8375[k]||map8586[k];return d.m+' '+d.y;});
@@ -1000,6 +1685,111 @@ function initDashboard() {
   document.getElementById('kpi-fees-b').textContent=fmtK(fees8586);
   document.getElementById('kpi-fees-total').textContent=fmtK(fees8375+fees8586);
 
+  // ── VELOCITY KPI ──────────────────────────────────────────────────────────
+  (function(){
+    const n=allKeys.length;
+    if(n<2)return;
+    const last=allKeys[n-1], prev=allKeys[n-2];
+    const ld=map8375[last]||map8586[last];
+    document.getElementById('kpi-vel-month').textContent=`vs prior · ${ld.m} ${ld.y}`;
+    function velBadge(cur,prv){
+      if(cur==null||prv==null)return{cls:'flat',txt:'—'};
+      const pct=((cur-prv)/prv*100).toFixed(1);
+      const cls=+pct>0?'up':+pct<0?'down':'flat';
+      return{cls,txt:(+pct>0?'+':'')+pct+'%'};
+    }
+    const vA=velBadge(map8375[last]?.rev,map8375[prev]?.rev);
+    const vB=velBadge(map8586[last]?.rev,map8586[prev]?.rev);
+    const elA=document.getElementById('kpi-vel-a');
+    const elB=document.getElementById('kpi-vel-b');
+    elA.className='kpi-vel-badge '+vA.cls; elA.textContent=vA.txt;
+    elB.className='kpi-vel-badge '+vB.cls; elB.textContent=vB.txt;
+  })();
+
+  // ── QUICK STATS CHIPS ─────────────────────────────────────────────────────
+  (function(){
+    const allRevCombined=allKeys.map(k=>(map8375[k]?.rev??0)+(map8586[k]?.rev??0));
+    const bestComboIdx=allRevCombined.indexOf(Math.max(...allRevCombined));
+    const bestComboD=map8375[allKeys[bestComboIdx]]||map8586[allKeys[bestComboIdx]];
+    const totalFeesPct=((fees8375+fees8586)/(tot8375+tot8586)*100).toFixed(1);
+    const netVals=allKeys.map(k=>(map8375[k]?.net??null)).filter(v=>v!=null);
+    const netVals2=allKeys.map(k=>(map8586[k]?.net??null)).filter(v=>v!=null);
+    const avgNet=(netVals.length&&netVals2.length)?fmtK((netVals.reduce((s,v)=>s+v,0)/netVals.length+netVals2.reduce((s,v)=>s+v,0)/netVals2.length)):'—';
+    const chips=[
+      {label:'All-Time Revenue',val:fmtK(tot8375+tot8586),accent:'var(--loc-a)'},
+      {label:'Months of Data',val:allKeys.length+'',accent:'var(--border-strong)'},
+      {label:'Best Single Month',val:fmtK(Math.max(...allRevCombined))+' · '+bestComboD.m+' '+bestComboD.y,accent:'var(--loc-b)'},
+      {label:'Avg Fee Rate',val:totalFeesPct+'%',accent:'var(--loc-a)'},
+      {label:'Avg Net ACH',val:avgNet,accent:'var(--loc-b)'},
+    ];
+    document.getElementById('chipsRow').innerHTML=chips.map(c=>`
+      <div class="chip" style="--chip-accent:${c.accent}">
+        <span class="chip-label">${c.label}</span>
+        <span class="chip-val">${c.val}</span>
+      </div>`).join('');
+  })();
+
+  // ── PERFORMANCE STATS & TABLES ────────────────────────────────────────────
+  (function(){
+    // Consistency: % months within 15% of mean
+    function consistency(data){
+      const vals=data.map(d=>d.rev);
+      const mean=vals.reduce((s,v)=>s+v,0)/vals.length;
+      const inside=vals.filter(v=>Math.abs(v-mean)/mean<=0.15).length;
+      return (inside/vals.length*100).toFixed(0);
+    }
+    const cons8375=consistency(t8375);
+    const cons8586=consistency(t8586);
+    // Best streak: consecutive months above mean
+    function bestStreak(data){
+      const mean=data.reduce((s,d)=>s+d.rev,0)/data.length;
+      let best=0,cur=0;
+      data.forEach(d=>{if(d.rev>mean){cur++;best=Math.max(best,cur);}else cur=0;});
+      return best;
+    }
+    const streak8375=bestStreak(t8375), streak8586=bestStreak(t8586);
+    // Peak quarter combined
+    const quarterMap={};
+    allKeys.forEach(k=>{
+      const d=map8375[k]||map8586[k];
+      const q=`Q${Math.ceil(d.mn/3)} ${d.y}`;
+      if(!quarterMap[q])quarterMap[q]=0;
+      quarterMap[q]+=(map8375[k]?.rev??0)+(map8586[k]?.rev??0);
+    });
+    const bestQ=Object.entries(quarterMap).sort((a,b)=>b[1]-a[1])[0];
+    document.getElementById('perfStats').innerHTML=`
+      <div class="stat-trio-card" style="--trio-accent:var(--loc-a)">
+        <div class="stat-trio-label">Reynolda Consistency</div>
+        <div class="stat-trio-val" style="color:var(--loc-a)">${cons8375}%</div>
+        <div class="stat-trio-note">months within ±15% of avg</div>
+      </div>
+      <div class="stat-trio-card" style="--trio-accent:var(--loc-b)">
+        <div class="stat-trio-label">Stratford Consistency</div>
+        <div class="stat-trio-val" style="color:var(--loc-b)">${cons8586}%</div>
+        <div class="stat-trio-note">months within ±15% of avg</div>
+      </div>
+      <div class="stat-trio-card" style="--trio-accent:linear-gradient(90deg,var(--loc-a),var(--loc-b))">
+        <div class="stat-trio-label">Best Quarter · Combined</div>
+        <div class="stat-trio-val">${bestQ[0]}</div>
+        <div class="stat-trio-note">${fmtK(bestQ[1])} combined</div>
+      </div>`;
+    // Best/worst months
+    const combMonths=allKeys.map(k=>{
+      const d=map8375[k]||map8586[k];
+      return{label:d.m+' '+d.y,a:map8375[k]?.rev??null,b:map8586[k]?.rev??null,total:(map8375[k]?.rev??0)+(map8586[k]?.rev??0)};
+    }).filter(m=>m.a!=null&&m.b!=null);
+    combMonths.sort((a,b)=>b.total-a.total);
+    const top5=combMonths.slice(0,5), bot5=combMonths.slice(-5).reverse();
+    function tableRows(rows){return rows.map(r=>`<tr>
+      <td style="font-weight:500">${r.label}</td>
+      <td class="loc-a-val">${fmtK(r.a)}</td>
+      <td class="loc-b-val">${fmtK(r.b)}</td>
+      <td style="font-family:'Syne',sans-serif;font-weight:700">${fmtK(r.total)}</td>
+    </tr>`).join('');}
+    document.getElementById('bestMonthsBody').innerHTML=tableRows(top5);
+    document.getElementById('worstMonthsBody').innerHTML=tableRows(bot5);
+  })();
+
   // FILTERED KEYS
   var filteredKeys = function() {
     return allKeys.filter(k=>{
@@ -1009,6 +1799,7 @@ function initDashboard() {
   }
 
   // ── CHART BUILDERS ────────────────────────────────────────────────────
+
   buildMainChart = function(){
     const c=getThemeColors();
     const fk=filteredKeys();
@@ -1023,15 +1814,15 @@ function initDashboard() {
       {label:'Stratford Road',data:showB?dB:dB.map(()=>null),borderColor:c.locB,backgroundColor:showB?makeGrad(ctx,c.locBAlpha0):'transparent',borderWidth:2,pointRadius:labs.length>24?2:4,pointHoverRadius:6,pointBackgroundColor:c.locB,pointBorderColor:c.bgColor,pointBorderWidth:1.5,tension:0.3,fill:true,spanGaps:false},
     ]},options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},
       plugins:{legend:{display:false},tooltip:{...ttDefaults(),callbacks:{title:i=>fullLabs[i[0].dataIndex],label:c=>`  ${c.dataset.label}: ${c.raw==null?'—':fmt(c.raw)}`}},
-        zoom:{zoom:{drag:{enabled:true,backgroundColor:'rgba(255,122,66,0.08)',borderColor:'rgba(255,122,66,0.4)',borderWidth:1},mode:'x'},pan:{enabled:true,mode:'x'}}},
-      scales:{x:{...xScale({maxRotation:0,autoSkip:false,callback:(v,i)=>labs[i]||''})},y:{...yScale(),min:0}}}});
+        zoom:{zoom:{drag:{enabled:true,backgroundColor:'rgba(249,115,22,0.06)',borderColor:'rgba(249,115,22,0.35)',borderWidth:1},mode:'x'},pan:{enabled:true,mode:'x'}}},
+      scales:{x:{...xScale({maxRotation:0,autoSkip:false,callback:(v,i)=>{const l=labs[i]||'';if(window.innerWidth<600&&labs.length>12){return l.startsWith('Q1')?l.slice(3):'';}return l;}})},y:{...yScale(),min:0}}}});
     document.getElementById('mainChart').ondblclick=()=>mainChart&&mainChart.resetZoom();
   }
 
   buildMomChart = function(){
     const c=getThemeColors();
     if(momChart)momChart.destroy();
-    function mom(data){return data.map((v,i)=>i===0||data[i-1]==null||v==null?null:+((v-data[i-1])/data[i-1]*100).toFixed(1));}
+    function mom(data){return data.map((v,i)=>i<=1||data[i-1]==null||v==null?null:+((v-data[i-1])/data[i-1]*100).toFixed(1));}
     const mA=mom(allRev8375),mB=mom(allRev8586);
     const labs=allFullLabels.map(l=>l.slice(0,3)+' '+l.slice(-2));
     momChart=new Chart(document.getElementById('momChart'),{type:'bar',data:{labels:labs,datasets:[
@@ -1072,7 +1863,7 @@ function initDashboard() {
     const c=getThemeColors();
     if(yoyChart)yoyChart.destroy();
     const yrs=[2023,2024,2025,2026].filter(y=>yoyYears.has(y));
-    const yrColors={2023:'#6B7FD7',2024:'#FF7A42',2025:'#22D4A6',2026:'#F5C842'};
+    const yrColors={2023:'#6B7FD7',2024:'#F97316',2025:'#10B981',2026:'#F5C842'};
     const datasets=[];
     yrs.forEach(y=>{
       if(yoyLoc==='both'||yoyLoc==='a'){
@@ -1086,7 +1877,7 @@ function initDashboard() {
     });
     yoyChart=new Chart(document.getElementById('yoyChart'),{type:'line',data:{labels:MOS,datasets},
       options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},
-        plugins:{legend:{display:true,position:'top',labels:{color:c.tickColor,boxWidth:12,font:{size:10}}},tooltip:{...ttDefaults(),callbacks:{label:c=>`${c.dataset.label}: ${c.raw==null?'—':fmt(c.raw)}`}}},
+        plugins:{legend:{display:true,position:'top',labels:{color:c.tickColor,boxWidth:12,font:{size:11}}},tooltip:{...ttDefaults(),callbacks:{label:c=>`${c.dataset.label}: ${c.raw==null?'—':fmt(c.raw)}`}}},
         scales:{x:{...xScale({})},y:{...yScale()}}}});
   }
 
@@ -1095,8 +1886,8 @@ function initDashboard() {
     if(seasonChart)seasonChart.destroy();
     function avgMo(data){return MOS.map((_,i)=>{const rows=data.filter(d=>d.mn===i+1);return rows.length?+(rows.reduce((s,d)=>s+d.rev,0)/rows.length).toFixed(0):null;});}
     seasonChart=new Chart(document.getElementById('seasonChart'),{type:'bar',data:{labels:MOS,datasets:[
-      {label:'Reynolda',data:showA?avgMo(t8375):null,backgroundColor:c.locAAlpha0,borderColor:c.locA,borderWidth:1.5,borderRadius:2,borderSkipped:false},
-      {label:'Stratford',data:showB?avgMo(t8586):null,backgroundColor:c.locBAlpha0,borderColor:c.locB,borderWidth:1.5,borderRadius:2,borderSkipped:false},
+      {label:'Reynolda',data:showA?avgMo(t8375):null,backgroundColor:c.locAAlpha0,borderColor:c.locA,borderWidth:1.5,borderRadius:3,borderSkipped:false},
+      {label:'Stratford',data:showB?avgMo(t8586):null,backgroundColor:c.locBAlpha0,borderColor:c.locB,borderWidth:1.5,borderRadius:3,borderSkipped:false},
     ]},options:{responsive:true,maintainAspectRatio:false,
       plugins:{legend:{display:false},tooltip:{...ttDefaults(),callbacks:{label:c=>`${c.dataset.label}: ${fmt(c.raw)}`}}},
       scales:{x:{...xScale({})},y:{...yScale()}}}});
@@ -1127,9 +1918,9 @@ function initDashboard() {
     const ofD=[...yrs.map(y=>t8375.filter(d=>d.y===y).reduce((s,d)=>s+d.of,0)),...yrs.map(y=>t8586.filter(d=>d.y===y).reduce((s,d)=>s+d.of,0))];
     feeStackChart=new Chart(document.getElementById('feeStackChart'),{type:'bar',data:{labels:labs,datasets:[
       {label:'ClubReady',data:cfD,backgroundColor:c.locA+'BB',stack:'fees',borderRadius:0},
-      {label:'Other Fees',data:ofD,backgroundColor:c.locB+'BB',stack:'fees',borderRadius:2},
+      {label:'Other Fees',data:ofD,backgroundColor:c.locB+'BB',stack:'fees',borderRadius:3},
     ]},options:{responsive:true,maintainAspectRatio:false,
-      plugins:{legend:{display:true,position:'top',labels:{color:c.tickColor,boxWidth:12,font:{size:10}}},tooltip:{...ttDefaults(),callbacks:{label:c=>`${c.dataset.label}: ${fmt(c.raw)}`}}},
+      plugins:{legend:{display:true,position:'top',labels:{color:c.tickColor,boxWidth:12,font:{size:11}}},tooltip:{...ttDefaults(),callbacks:{label:c=>`${c.dataset.label}: ${fmt(c.raw)}`}}},
       scales:{x:{...xScale({}),stacked:true},y:{...yScale(),stacked:true}}}});
   }
 
@@ -1189,7 +1980,7 @@ function initDashboard() {
       {label:'Reynolda Est.',data:eA,borderColor:c.locA,backgroundColor:'transparent',borderWidth:2,borderDash:[5,4],pointRadius:3,tension:0.3,spanGaps:false},
       {label:'Stratford Est.',data:eB,borderColor:c.locB,backgroundColor:'transparent',borderWidth:2,borderDash:[5,4],pointRadius:3,tension:0.3,spanGaps:false},
     ]},options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},
-      plugins:{legend:{display:true,position:'top',labels:{color:c.tickColor,boxWidth:12,font:{size:10}}},tooltip:{...ttDefaults(),callbacks:{label:c=>`${c.dataset.label}: ${c.raw==null?'—':fmt(c.raw)}`}}},
+      plugins:{legend:{display:true,position:'top',labels:{color:c.tickColor,boxWidth:12,font:{size:11}}},tooltip:{...ttDefaults(),callbacks:{label:c=>`${c.dataset.label}: ${c.raw==null?'—':fmt(c.raw)}`}}},
       scales:{x:{...xScale({maxRotation:0})},y:{...yScale(),min:0}}}});
     // Proj KPIs
     const have26=allKeys.filter(k=>(map8375[k]||map8586[k]).y===2026);
@@ -1197,27 +1988,126 @@ function initDashboard() {
     const hB=have26.reduce((s,k)=>s+(map8586[k]?.rev||0),0);
     const pA=projMos.reduce((s,_,i)=>s+regA(n+i),0);
     const pB=projMos.reduce((s,_,i)=>s+regB(n+i),0);
+    const moLeft=projMos.length;
+    const moNote=moLeft>0
+      ?`<div class="proj-kpi-note">${moLeft} month${moLeft>1?'s':''} estimated</div>`
+      :`<div class="proj-kpi-note" style="color:var(--loc-b)">Full year recorded</div>`;
     document.getElementById('projKpis').innerHTML=`
-      <div class="year-card"><div class="year-label">Reynolda 2026 Est.</div><div class="year-rev" style="color:var(--loc-a)">${fmtK(hA+pA)}</div></div>
-      <div class="year-card"><div class="year-label">Stratford 2026 Est.</div><div class="year-rev" style="color:var(--loc-b)">${fmtK(hB+pB)}</div></div>
-      <div class="year-card"><div class="year-label">Combined 2026 Est.</div><div class="year-rev" style="color:var(--text)">${fmtK(hA+pA+hB+pB)}</div></div>`;
+      <div class="proj-kpi-card">
+        <div class="proj-kpi-label">Reynolda 2026 Est.</div>
+        <div class="proj-kpi-val" style="color:var(--loc-a)">${fmtK(hA+pA)}</div>
+        <div class="proj-kpi-note">${fmtK(hA)} actual &middot; +${fmtK(pA)} proj.</div>
+      </div>
+      <div class="proj-kpi-card">
+        <div class="proj-kpi-label">Stratford 2026 Est.</div>
+        <div class="proj-kpi-val" style="color:var(--loc-b)">${fmtK(hB+pB)}</div>
+        <div class="proj-kpi-note">${fmtK(hB)} actual &middot; +${fmtK(pB)} proj.</div>
+      </div>
+      <div class="proj-kpi-card">
+        <div class="proj-kpi-label">Combined 2026 Est.</div>
+        <div class="proj-kpi-val">${fmtK(hA+pA+hB+pB)}</div>
+        ${moNote}
+      </div>`;
   }
+
+  // SHARED REGRESSION FOR EOY
+  try {
+    var _eoyLinReg = function(ys){
+      var v=ys.map(function(y,x){return{x:x,y:y};}).filter(function(p){return p.y!=null;});
+      var nn=v.length,sx=0,sy=0,sxy=0,sx2=0;
+      v.forEach(function(p){sx+=p.x;sy+=p.y;sxy+=p.x*p.y;sx2+=p.x*p.x;});
+      var slope=(nn*sxy-sx*sy)/(nn*sx2-sx*sx),intercept=(sy-slope*sx)/nn;
+      return function(x){return Math.max(0,slope*x+intercept);};
+    };
+    var _eoyTk=allKeys.filter(function(k){var d=map8375[k]||map8586[k];return d.y>=2025;});
+    var _eoyN=_eoyTk.length;
+    var _eoyTa=_eoyTk.map(function(k){return map8375[k]?map8375[k].rev:null;});
+    var _eoyTb=_eoyTk.map(function(k){return map8586[k]?map8586[k].rev:null;});
+    var _eoyRegA=_eoyLinReg(_eoyTa), _eoyRegB=_eoyLinReg(_eoyTb);
+    var _eoy26=allKeys.filter(function(k){return (map8375[k]||map8586[k]).y===2026;});
+    var _eoyLastMn=_eoy26.length?(map8375[_eoy26[_eoy26.length-1]]||map8586[_eoy26[_eoy26.length-1]]).mn:0;
+    var _eoyProj=[];
+    for(var _i=_eoyLastMn;_i<12;_i++){_eoyProj.push({mn:_i+1});}
+    var _eoyHA=_eoy26.reduce(function(s,k){return s+(map8375[k]?map8375[k].rev:0);},0);
+    var _eoyHB=_eoy26.reduce(function(s,k){return s+(map8586[k]?map8586[k].rev:0);},0);
+    var _eoyPA=0,_eoyPB=0;
+    _eoyProj.forEach(function(_,i){_eoyPA+=_eoyRegA(_eoyN+i);_eoyPB+=_eoyRegB(_eoyN+i);});
+    window._pb_eoy={projA:Math.round(_eoyHA+_eoyPA),projB:Math.round(_eoyHB+_eoyPB),moLeft:_eoyProj.length};
+  } catch(e) { console.warn('EOY regression failed:',e); window._pb_eoy=null; }
 
   // ANNUAL YEAR CARDS
   const years=[2023,2024,2025,2026];
-  const grid=document.getElementById('yearGrid');
+  const yearRevs={};
   years.forEach(y=>{
-    const a=t8375.filter(d=>d.y===y).reduce((s,d)=>s+d.rev,0);
-    const b=t8586.filter(d=>d.y===y).reduce((s,d)=>s+d.rev,0);
+    yearRevs[y]={
+      a: t8375.filter(d=>d.y===y).reduce((s,d)=>s+d.rev,0),
+      b: t8586.filter(d=>d.y===y).reduce((s,d)=>s+d.rev,0),
+    };
+  });
+  const grid=document.getElementById('yearGrid');
+  const currentYear=new Date().getFullYear();
+  years.forEach(y=>{
+    const a=yearRevs[y].a, b=yearRevs[y].b;
     const mx=Math.max(a,b);
+    const moCount=Math.max(t8375.filter(d=>d.y===y).length,t8586.filter(d=>d.y===y).length);
+    const ytdBadge=(y===currentYear)?`<span class="ytd-badge">${moCount}mo YTD</span>`:'';
+    // YoY delta
+    let deltaHtml = '';
+    if (y > 2023 && yearRevs[y-1]) {
+      // Partial year: compare against the same months of the prior year
+      const curMos = new Set([...t8375, ...t8586].filter(d=>d.y===y).map(d=>d.mn));
+      const partial = moCount < 12;
+      const inPrev = d => d.y===y-1 && (!partial || curMos.has(d.mn));
+      const prevTot = partial
+        ? t8375.filter(inPrev).reduce((s,d)=>s+d.rev,0) + t8586.filter(inPrev).reduce((s,d)=>s+d.rev,0)
+        : yearRevs[y-1].a + yearRevs[y-1].b;
+      const curTot = a + b;
+      if (prevTot > 0) {
+        const pct = ((curTot - prevTot) / prevTot * 100).toFixed(1);
+        const cls = pct >= 0 ? 'up' : 'down';
+        const tip = partial ? `vs same ${moCount} months of ${y-1}` : `vs ${y-1}`;
+        deltaHtml = `<span class="year-delta ${cls}" title="${tip}">${pct >= 0 ? '+' : ''}${pct}%</span>`;
+      }
+    }
+    // EOY projection for current year (regression method, matches Projection tab)
+    let eoyHtml = '';
+    if (y === currentYear && moCount > 0 && moCount < 12 && window._pb_eoy) {
+      const {projA, projB, moLeft} = window._pb_eoy;
+      const projTotal = projA + projB;
+      eoyHtml = `<div style="margin-top:10px;padding-top:10px;border-top:1px dashed var(--border-strong)">
+        <div style="font-size:0.68rem;letter-spacing:0.06em;text-transform:uppercase;color:var(--text-muted);margin-bottom:5px">EOY Projection · trend-based</div>
+        <div style="display:flex;justify-content:space-between;align-items:baseline">
+          <span style="font-family:'Syne',sans-serif;font-size:1.1rem;font-weight:800;color:var(--text);letter-spacing:-0.5px">${fmtK(projTotal)}</span>
+          <span style="font-size:0.68rem;letter-spacing:0.05em;text-transform:uppercase;color:var(--text-subtle)">${moLeft}mo est.</span>
+        </div>
+        <div style="display:flex;gap:12px;margin-top:4px">
+          <span style="font-size:0.68rem;color:var(--loc-a)"><span style="color:var(--text-subtle);font-size:0.68rem;margin-right:3px">Rey</span>${fmtK(projA)}</span>
+          <span style="font-size:0.68rem;color:var(--loc-b)"><span style="color:var(--text-subtle);font-size:0.68rem;margin-right:3px">Str</span>${fmtK(projB)}</span>
+        </div>
+      </div>`;
+    }
     grid.innerHTML+=`<div class="year-card">
-      <div class="year-label">${y}</div>
-      <div class="year-rev-row"><span class="year-rev" style="color:var(--loc-a)">${fmtK(a)}</span><span class="year-loc-label">Reynolda</span></div>
-      <div class="year-bar-track"><div class="year-bar-fill loc-a" data-w="${(a/mx*100).toFixed(1)}"></div></div>
-      <div class="year-rev-row" style="margin-top:12px"><span class="year-rev" style="color:var(--loc-b)">${fmtK(b)}</span><span class="year-loc-label">Stratford</span></div>
-      <div class="year-bar-track"><div class="year-bar-fill loc-b" data-w="${(b/mx*100).toFixed(1)}"></div></div>
-      <div style="height:1px;background:var(--border);margin:12px 0 10px"></div>
-      <div class="year-rev-row"><span class="year-rev" style="font-size:1.05rem;color:var(--text)">${fmtK(a+b)}</span><span class="year-loc-label">Combined</span></div>
+      <div class="year-label">${y}${ytdBadge}${deltaHtml}</div>
+      <div class="year-rev">${fmtK(a+b)}</div>
+      <div class="year-loc-row">
+        <div class="year-loc-top">
+          <span class="year-loc-val" style="color:var(--loc-a)">${fmtK(a)}</span>
+          <span class="year-loc-name">Reynolda</span>
+        </div>
+        <div class="year-bar-track"><div class="year-bar-fill loc-a" data-w="${(a/mx*100).toFixed(1)}"></div></div>
+      </div>
+      <div class="year-loc-row">
+        <div class="year-loc-top">
+          <span class="year-loc-val" style="color:var(--loc-b)">${fmtK(b)}</span>
+          <span class="year-loc-name">Stratford</span>
+        </div>
+        <div class="year-bar-track"><div class="year-bar-fill loc-b" data-w="${(b/mx*100).toFixed(1)}"></div></div>
+      </div>
+      <div class="year-total-row">
+        <span class="year-total-val">${fmtK(a+b)}</span>
+        <span class="year-total-label">Combined</span>
+      </div>
+      ${eoyHtml}
     </div>`;
   });
   new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting)e.target.querySelectorAll('.year-bar-fill').forEach(b=>{b.style.width=b.dataset.w+'%';});});},{threshold:0.2})
@@ -1248,25 +2138,82 @@ function initDashboard() {
   const yr25b=t8586.filter(d=>d.y===2025).reduce((s,d)=>s+d.rev,0);
   const gaps=allKeys.map(k=>{const a=map8375[k]?.rev,b=map8586[k]?.rev;return(a&&b)?b-a:null;}).filter(v=>v!=null);
   const avgGap=gaps.reduce((s,v)=>s+v,0)/gaps.length;
+  const strPrem=((avg8586/avg8375-1)*100).toFixed(0);
+  const reyGrowth=((yr25a-yr23a)/yr23a*100).toFixed(1);
+  const strGrowth=((yr25b-yr23b)/yr23b*100).toFixed(1);
+  // 2026 Trajectory
+  const mo2026=allKeys.filter(k=>(map8375[k]||map8586[k]).y===2026).length;
+  const sum2026=(allKeys.filter(k=>(map8375[k]||map8586[k]).y===2026).reduce((s,k)=>s+(map8375[k]?.rev??0)+(map8586[k]?.rev??0),0));
+  const sum2025same=(allKeys.filter(k=>{const d=map8375[k]||map8586[k];return d.y===2025&&d.mn<=mo2026;}).reduce((s,k)=>s+(map8375[k]?.rev??0)+(map8586[k]?.rev??0),0));
+  const traj2026=sum2025same>0?+((sum2026-sum2025same)/sum2025same*100).toFixed(1):0;
+  // Volatility (CV)
+  function cv(data){const vals=data.map(d=>d.rev);const mean=vals.reduce((s,v)=>s+v,0)/vals.length;const std=Math.sqrt(vals.reduce((s,v)=>s+(v-mean)**2,0)/vals.length);return(std/mean*100).toFixed(0);}
+  const cvA=cv(t8375), cvB=cv(t8586);
+  // Best quarter combined
+  const qMap={};
+  allKeys.forEach(k=>{const d=map8375[k]||map8586[k];const q=`Q${Math.ceil(d.mn/3)} ${d.y}`;if(!qMap[q])qMap[q]=0;qMap[q]+=(map8375[k]?.rev??0)+(map8586[k]?.rev??0);});
+  const bestQ=Object.entries(qMap).sort((a,b)=>b[1]-a[1])[0];
   document.getElementById('insightsGrid').innerHTML=[
-    {cls:'insight-b',icon:'📈',headline:'Stratford Road consistently leads',body:`Stratford averages ${fmtK(avg8586)}/mo vs ${fmtK(avg8375)} for Reynolda — a ${((avg8586/avg8375-1)*100).toFixed(0)}% premium. Average monthly gap: ${fmt(avgGap)}.`},
-    {cls:'insight-both',icon:'🍂',headline:'Oct–Nov are peak months for both',body:`Reynolda's peak: ${peakA.m} ${peakA.y} at ${fmt(pk8375)}. Stratford's peak: ${peakB.m} ${peakB.y} at ${fmt(pk8586)}.`},
-    {cls:'insight-a',icon:'☀️',headline:`Summer dips ~${sumDip}% at Reynolda`,body:`May–July at Reynolda runs ~${sumDip}% below its monthly average. Stratford shows a shallower summer dip.`},
-    {cls:'insight-both',icon:'📊',headline:'Strong growth 2023 → 2025',body:`Reynolda grew ${((yr25a-yr23a)/yr23a*100).toFixed(1)}% from 2023 to 2025. Stratford grew ${((yr25b-yr23b)/yr23b*100).toFixed(1)}% over the same period.`},
-    {cls:'insight-a',icon:'💰',headline:'Fee ratio stable at ~13–15%',body:`Both locations consistently pay 13–15% of gross in combined ClubReady and other fees, scaling proportionally with revenue.`},
-    {cls:'insight-b',icon:'❄️',headline:'Stratford dominates winter',body:`Dec–Jan show the largest recurring gap between locations. Stratford's stronger winter membership retention drives the difference.`},
-  ].map(ins=>`<div class="insight-card ${ins.cls}"><span class="insight-icon">${ins.icon}</span><div class="insight-headline">${ins.headline}</div><div class="insight-body">${ins.body}</div></div>`).join('');
+    {cls:'insight-b',stat:strPrem+'%',statCls:'loc-b',headline:'Stratford Road consistently leads',body:`Stratford averages ${fmtK(avg8586)}/mo vs ${fmtK(avg8375)} for Reynolda. Average monthly gap: ${fmt(avgGap)}.`},
+    {cls:'insight-both',stat:'Oct–Nov',statCls:'neutral',headline:'Peak season for both locations',body:`Reynolda's peak: ${peakA.m} ${peakA.y} at ${fmt(pk8375)}. Stratford's peak: ${peakB.m} ${peakB.y} at ${fmt(pk8586)}.`},
+    {cls:'insight-a',stat:sumDip+'%',statCls:'loc-a',headline:'Summer dip at Reynolda',body:`May–July at Reynolda runs ~${sumDip}% below its monthly average. Stratford shows a shallower summer seasonal dip.`},
+    {cls:'insight-both',stat:reyGrowth+'%',statCls:'neutral',headline:'Strong growth 2023 → 2025',body:`Reynolda grew ${reyGrowth}% from 2023 to 2025. Stratford grew ${strGrowth}% over the same period.`},
+    {cls:'insight-a',stat:'~14%',statCls:'loc-a',headline:'Fee ratio stable',body:`Both locations consistently pay 13–15% of gross in combined ClubReady and other fees, scaling proportionally with revenue.`},
+    {cls:'insight-b',stat:'Dec–Jan',statCls:'loc-b',headline:'Stratford dominates winter',body:`Dec–Jan show the largest recurring gap between locations. Stratford's stronger winter membership retention drives the difference.`},
+    {cls:'insight-both',stat:(traj2026>0?'+':'')+traj2026+'%',statCls:'neutral',headline:'2026 vs 2025 Same-Period Trajectory',body:`Through ${mo2026} months, 2026 combined revenue is ${traj2026>0?'ahead of':'behind'} the same period in 2025 by ${Math.abs(traj2026)}%. (${fmtK(sum2026)} vs ${fmtK(sum2025same)})`},
+    {cls:'insight-a',stat:cvA+'%',statCls:'loc-a',headline:'Reynolda has higher revenue volatility',body:`Reynolda's coefficient of variation is ${cvA}% vs ${cvB}% for Stratford. Lower Stratford volatility suggests more stable membership base.`},
+    {cls:'insight-both',stat:bestQ[0],statCls:'neutral',headline:'All-time best quarter (combined)',body:`${bestQ[0]} was the highest-revenue quarter on record at ${fmtK(bestQ[1])} combined. Second place: ${Object.entries(qMap).sort((a,b)=>b[1]-a[1])[1][0]} at ${fmtK(Object.entries(qMap).sort((a,b)=>b[1]-a[1])[1][1])}.`},
+  ].map(ins=>`<div class="insight-card ${ins.cls}">
+    <div class="insight-stat ${ins.statCls}">${ins.stat}</div>
+    <div class="insight-headline">${ins.headline}</div>
+    <div class="insight-body">${ins.body}</div>
+  </div>`).join('');
 
-  // BUILD ALL
+  buildHistChart = function(){
+    const c=getThemeColors();
+    if(histChart)histChart.destroy();
+    const buckets=[15,20,25,30,35,40,45];
+    const buckLabs=buckets.map((v,i)=>`$${v}k–$${buckets[i+1]||v+5}k`);
+    function hist(data){
+      const counts=new Array(buckLabs.length).fill(0);
+      data.forEach(d=>{
+        const vk=d.rev/1000;
+        for(let i=0;i<buckets.length;i++){
+          const lo=buckets[i],hi=buckets[i+1]||lo+5;
+          if(vk>=lo&&vk<hi){counts[i]++;break;}
+        }
+      });
+      return counts;
+    }
+    histChart=new Chart(document.getElementById('histChart'),{type:'bar',
+      data:{labels:buckLabs,datasets:[
+        {label:'Reynolda',data:showA?hist(t8375):null,backgroundColor:c.locA+'BB',borderRadius:3,barPercentage:0.7},
+        {label:'Stratford',data:showB?hist(t8586):null,backgroundColor:c.locB+'BB',borderRadius:3,barPercentage:0.7},
+      ]},
+      options:{responsive:true,maintainAspectRatio:false,
+        plugins:{legend:{display:true,position:'top',labels:{color:c.tickColor,boxWidth:12,font:{size:11}}},
+          tooltip:{...ttDefaults(),callbacks:{label:c=>`${c.dataset.label}: ${c.raw} months`}}},
+        scales:{x:{...xScale({maxRotation:35})},y:{...yScale(v=>v),title:{display:true,text:'Months',color:c.tickColor,font:{size:11}}}}}});
+  }
+
+  // BUILD ALL — only rebuild charts on the currently active tab
   refreshAllCharts = function() {
-    buildMainChart(); buildMomChart(); buildRollingChart(); buildGapChart();
-    buildYoyChart(); buildSeasonChart(); buildSeasonIndexChart();
-    buildFeeStackChart(); buildNetChart(); buildNetPctChart(); buildProjChart();
+    const active = document.querySelector('.tab-pane.active')?.id || '';
+    if (active === 'tab-overview') { buildMainChart(); }
+    else if (active === 'tab-trends') { buildMomChart(); buildRollingChart(); buildGapChart(); }
+    else if (active === 'tab-yoy') { buildYoyChart(); }
+    else if (active === 'tab-seasonal') { buildSeasonChart(); buildSeasonIndexChart(); }
+    else if (active === 'tab-fees') { buildFeeStackChart(); buildNetChart(); buildNetPctChart(); }
+    else if (active === 'tab-projection') { buildProjChart(); }
+    else if (active === 'tab-performance') { buildHistChart(); }
+    // Rebuild year cards on theme/loc change
+    document.querySelectorAll('.year-bar-fill').forEach(b=>{ b.style.width = b.dataset.w + '%'; });
   };
-  refreshAllCharts();
+  // On init, only build the active Overview tab
+  buildMainChart();
 }
 
-// placeholder so global ref works before initDashboard runs
+// placeholder stubs so global ref works before initDashboard runs
 var refreshAllCharts = () => {};
 var buildMainChart   = () => {};
 var buildMomChart    = () => {};
@@ -1279,6 +2226,7 @@ var buildFeeStackChart = () => {};
 var buildNetChart    = () => {};
 var buildNetPctChart = () => {};
 var buildProjChart   = () => {};
+var buildHistChart   = () => {};
 
 checkPassword();
 </script>
